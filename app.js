@@ -79,13 +79,15 @@
   }
   const BYKEY = new Map(DATA.map((s) => [String(s.k), s]));
   // ---------- Sammelgruppen „[Gattung] unident.“: alle nicht näher bestimmten Fotos einer Gattung (zählen nicht als Art)
-  const UNID = window.MANTODEA_UNIDENT || {};
+  // Kopfdaten (ein Foto und Anzahl je Gattung); alle Fotos werden erst beim Öffnen geladen (data/unident-alle.js)
+  const UNID_KOPF = window.MANTODEA_UNIDENT_KOPF || {};
   const SAMMEL = [], SAMMEL_G = new Map();
   {
     const famOf = new Map(); for (const s of DATA) if (s.g && !famOf.has(s.g)) famOf.set(s.g, s.f);
     for (const g of [...famOf.keys()].sort((a, b) => coll.compare(a, b))) {
-      const fotos = UNID[g] || [];
-      const rec = { k: "sg-" + g, n: `${g} unident.`, de: "", a: "", f: famOf.get(g), g, sammel: true, p: null, fotos,
+      const kopf = UNID_KOPF[g];
+      const fotos = kopf ? [{ u: kopf.u }] : [];
+      const rec = { k: "sg-" + g, n: `${g} unident.`, de: "", a: "", f: famOf.get(g), g, sammel: true, p: null, fotos, anzahl: kopf ? kopf.n : 0, voll: false,
         o: 0, io: 0, c: [], ct: [], cc: [], x: false, u: false, src: [], hay: `${g} unident unbestimmt sammelgruppe`.toLowerCase() };
       SAMMEL.push(rec); SAMMEL_G.set(g, rec); BYKEY.set(rec.k, rec);
     }
@@ -96,7 +98,7 @@
     if (state.genus && rec.g !== state.genus) return false;
     if (state.abc && rec.g[0].toUpperCase() !== state.abc) return false;
     if (state.conts.size || state.country || state.status || state.license === "commercial") return false;
-    if (state.onlyPhoto && !rec.fotos.length) return false;
+    if (state.onlyPhoto && !rec.anzahl) return false;
     const terms = state.q.toLowerCase().split(/\s+/).filter(Boolean);
     return terms.every((t) => rec.hay.includes(t));
   }
@@ -136,7 +138,7 @@
       [live.filter((s) => s.p || ufOf(s)).length, "Arten mit Foto"],
       // alle eingetragenen Fotos: Galerie (iNaturalist, GBIF, Museen, alte Bücher), Flickr, Titelbilder ohne Galerie, ggf. geschützte
       // zusätzlich die Fotos der Sammelgruppen „unident.“ (zählen als Fotos, nicht als Arten oder Gattungen)
-      [DATA.reduce((n, s) => n + (s.gn || 0) + (s.fn || 0) + (s.p && !s.gn && !s.fn ? 1 : 0) + ((ufOf(s) || []).length), 0) + SAMMEL.reduce((n, r) => n + r.fotos.length, 0), "Fotos"],
+      [DATA.reduce((n, s) => n + (s.gn || 0) + (s.fn || 0) + (s.p && !s.gn && !s.fn ? 1 : 0) + ((ufOf(s) || []).length), 0) + SAMMEL.reduce((n, r) => n + r.anzahl, 0), "Fotos"],
     ].map(([n, l]) => `<div><b>${fmt.format(n)}</b><span>${l}</span></div>`).join("");
   }
   if (M.generated) $("generated").textContent = "Datenstand: " + fmtDate(M.generated);
@@ -415,7 +417,7 @@
       <div class="img">${f ? `<img src="${esc(f.u)}" alt="${esc(s.g)} unident." loading="lazy" referrerpolicy="no-referrer">` : PLACEHOLDER}</div>
       <div class="body">
         <h3><i>${esc(s.g)}</i> unident.</h3>
-        <p class="auth">Sammelgruppe · ${s.fotos.length ? `${fmt.format(s.fotos.length)} ${s.fotos.length === 1 ? "Foto" : "Fotos"}` : "noch keine Fotos"}</p>
+        <p class="auth">Sammelgruppe · ${s.anzahl ? `${fmt.format(s.anzahl)} ${s.anzahl === 1 ? "Foto" : "Fotos"}` : "noch keine Fotos"}</p>
         <p class="common">alle nicht näher bestimmten Arten dieser Gattung</p>
         <p class="tax"><span>${esc(s.f)}</span> › <i>${esc(s.g)}</i></p>
       </div>
@@ -436,7 +438,7 @@
     </article>`;
   }
   function row(s) {
-    if (s.sammel) return `<tr class="sammel" data-k="${esc(s.k)}" tabindex="0"><td class="thumb">${s.fotos[0] ? `<img src="${esc(s.fotos[0].u)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}</td><td><i>${esc(s.g)}</i> unident.<div class="auth">Sammelgruppe · ${fmt.format(s.fotos.length)} Fotos</div></td><td><i>${esc(s.g)}</i></td><td>${esc(s.f)}</td><td></td><td class="tnum">–</td></tr>`;
+    if (s.sammel) return `<tr class="sammel" data-k="${esc(s.k)}" tabindex="0"><td class="thumb">${s.fotos[0] ? `<img src="${esc(s.fotos[0].u)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}</td><td><i>${esc(s.g)}</i> unident.<div class="auth">Sammelgruppe · ${fmt.format(s.anzahl)} Fotos</div></td><td><i>${esc(s.g)}</i></td><td>${esc(s.f)}</td><td></td><td class="tnum">–</td></tr>`;
     return `<tr data-k="${esc(s.k)}" tabindex="0">
       <td class="thumb">${s.p ? imgTag(s, "") : ""}</td>
       <td><i>${esc(s.n)}</i>${flags(s)}<div class="auth">${esc(s.a)}</div></td>
@@ -1324,15 +1326,23 @@
       <p class="muted small">Freie Lizenzen (CC0, CC BY, CC BY-SA, CC BY-NC). Foto in der Vergrößerung öffnet die Beobachtung bei iNaturalist.</p>` : `<p class="muted">Für diese Gattung gibt es noch keine Fotos.</p>`}
       <div id="lightbox" class="lightbox zoomer" hidden></div>`;
   }
+  // Sammelgruppe öffnen: alle Fotos der Gattung laden (einmal), dann anzeigen
+  async function sammelOpen(s) {
+    if (!s.voll) {
+      openDialog(`<div class="d-head"><h2><i>${esc(s.g)}</i> unident.</h2><p class="muted">Fotos werden geladen …</p></div>`);
+      try { await loadScript("data/unident-alle.js"); } catch (e) { /* Fehler unten */ }
+      const all = (window.MANTODEA_UNIDENT || {})[s.g] || [];
+      s.fotos = all.map((f) => ({ u: f.u, ref: f.ref, by: f.by, lic: f.lic, src: f.src })); s.anzahl = s.fotos.length; s.voll = true;
+      if (!s.fotos.length) { openDialog(sammelDetail(s)); return; }
+    }
+    openDialog(sammelDetail(s));
+    const box = document.getElementById("sg-gal");
+    if (box) box.onclick = (e) => { const b = e.target.closest(".gthumb"); if (b) openZoom(s, +b.dataset.gi + 1); };
+  }
   function detail(k) {
     const s = BYKEY.get(String(k));
     if (!s) return;
-    if (s.sammel) {
-      openDialog(sammelDetail(s));
-      const box = document.getElementById("sg-gal");
-      if (box) box.onclick = (e) => { const b = e.target.closest(".gthumb"); if (b) openZoom(s, +b.dataset.gi + 1); };
-      return;
-    }
+    if (s.sammel) { sammelOpen(s); return; }
     const srcs = (s.src || []).map((q) => {
       const u = SRC_LINK[q] && SRC_LINK[q](s);
       return u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${SRC_NAME[q]} ↗</a>` : `<span>${SRC_NAME[q] || esc(q)}</span>`;
@@ -1703,3 +1713,12 @@
   else render();
   route();
 })();
+
+// Bilder, die nicht laden (z. B. veraltete Vorschaubilder), zeigen die Platzhalterfläche statt eines kaputten Symbols
+document.addEventListener("error", (e) => {
+  const im = e.target;
+  if (!im || im.tagName !== "IMG" || im.dataset.fallback) return;
+  im.dataset.fallback = "1";
+  const ph = document.createElement("div"); ph.className = "ph"; ph.textContent = "Foto nicht verfügbar";
+  im.replaceWith(ph);
+}, true);

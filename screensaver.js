@@ -23,15 +23,20 @@
   const pool = UI.DATA.filter((s) => hasTitle(s) || ((RM[s.k] || {}).g || []).length || NETZ[s.k] || UNFREI[s.k]);
   // unbestimmte Funde (nur bis zur Gattung oder Familie bestimmt) als eigene Einträge
   // Sammelgruppen „[Gattung] unident.“: alle Fotos der Gattung (zählen nicht als Art), gehören zu den unbestimmten Funden
-  const SAMM = Object.entries(window.MANTODEA_UNIDENT || {}).flatMap(([g, fs]) => fs.map((f) => ({ s: { k: "sg-" + g, n: g + " unident.", de: "Sammelgruppe", ct: [], unb: true },
+  // alle Fotos der Sammelgruppen: data/unident-alle.js wird beim Start der Diashow geladen
+  let SAMM = [];
+  const buildSamm = () => Object.entries(window.MANTODEA_UNIDENT || {}).flatMap(([g, fs]) => fs.map((f) => ({ s: { k: "sg-" + g, n: g + " unident.", de: "Sammelgruppe", ct: [], unb: true },
     url: f.u, by: f.by, l: f.lic, q: "iNaturalist", ref: f.ref, pl: "" })));
-  let UNB = [...SAMM];
+  let UNB = [];
   const buildUnb = () => (window.MANTODEA_UNBESTIMMT || []).filter((o) => RMU[o.k] && !/artificially-generated/.test(RMU[o.k])).map((o) => ({
     s: { k: o.k, n: o.t || "Mantodea", de: (o.tn ? o.tn + " – " : "") + "unbestimmter Fund", ct: [], unb: true },
     url: RMU[o.k], by: o.p && o.p.by, l: o.p && o.p.l, q: (o.p && o.p.src) || "iNaturalist", ref: o.p && o.p.ref, pl: o.pl }));
   // die Liste der unbestimmten Funde wird sonst erst in ihrer Ansicht geladen
-  if (window.MANTODEA_UNBESTIMMT) UNB = [...buildUnb(), ...SAMM];
-  else if (UI.loadScript) UI.loadScript("data/unbestimmt.js").then(() => { UNB = [...buildUnb(), ...SAMM]; }).catch(() => {});
+  const refreshUnb = () => { UNB = [...(window.MANTODEA_UNBESTIMMT ? buildUnb() : []), ...SAMM]; };
+  if (window.MANTODEA_UNBESTIMMT) refreshUnb();
+  else if (UI.loadScript) UI.loadScript("data/unbestimmt.js").then(refreshUnb).catch(() => {});
+  let sammLoaded = null;
+  const loadSamm = () => (sammLoaded = sammLoaded || (UI.loadScript ? UI.loadScript("data/unident-alle.js").then(() => { SAMM = buildSamm(); refreshUnb(); }).catch(() => {}) : Promise.resolve()));
   const weight = (s) => (s.p && s.p.front ? 4 : 1) + Math.min(4, Math.log10(1 + (s.io || 0)));
   let order = [], pos = -1, timer = null, cur = 0, running = false, paused = false, endTimer = null, lock = null;
   // ---------- Einstellungen: welche Fotos (gespeichert im Browser)
@@ -191,7 +196,9 @@
   function start() {
     if (!pool.length) return;
     if (UI.loadOrte) UI.loadOrte();
-    running = true; order = shuffle(); box.hidden = false; document.body.style.overflow = "hidden";
+    running = true; box.hidden = false;
+    loadSamm().then(() => { if (running) { order = shuffle(); pos = -1; } });
+    order = shuffle(); document.body.style.overflow = "hidden";
     setPause(false); keepAwake(); clearTimeout(endTimer); endTimer = setTimeout(stop, MAX_MS);
     try { const r = box.requestFullscreen && box.requestFullscreen(); if (r && r.catch) r.catch(() => {}); } catch (e) { /* ohne Vollbild */ }
     show(0);
