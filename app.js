@@ -135,7 +135,8 @@
       [fams.filter((f) => !f.startsWith("(")).length, "Familien"],
       [live.filter((s) => s.p || ufOf(s)).length, "Arten mit Foto"],
       // alle eingetragenen Fotos: Galerie (iNaturalist, GBIF, Museen, alte Bücher), Flickr, Titelbilder ohne Galerie, ggf. geschützte
-      [DATA.reduce((n, s) => n + (s.gn || 0) + (s.fn || 0) + (s.p && !s.gn && !s.fn ? 1 : 0) + ((ufOf(s) || []).length), 0), "Fotos"],
+      // zusätzlich die Fotos der Sammelgruppen „unident.“ (zählen als Fotos, nicht als Arten oder Gattungen)
+      [DATA.reduce((n, s) => n + (s.gn || 0) + (s.fn || 0) + (s.p && !s.gn && !s.fn ? 1 : 0) + ((ufOf(s) || []).length), 0) + SAMMEL.reduce((n, r) => n + r.fotos.length, 0), "Fotos"],
     ].map(([n, l]) => `<div><b>${fmt.format(n)}</b><span>${l}</span></div>`).join("");
   }
   if (M.generated) $("generated").textContent = "Datenstand: " + fmtDate(M.generated);
