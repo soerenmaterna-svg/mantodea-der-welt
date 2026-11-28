@@ -78,8 +78,41 @@
     s.hay = [s.n, s.a, s.f, s.sf, s.g, s.de, s.en, ...(s.syn || []), ...s.ct.map(cname)].filter(Boolean).join(" ").toLowerCase();
   }
   const BYKEY = new Map(DATA.map((s) => [String(s.k), s]));
+  // ---------- Sammelgruppen „[Gattung] unident.“: alle nicht näher bestimmten Fotos einer Gattung (zählen nicht als Art)
+  const UNID = window.MANTODEA_UNIDENT || {};
+  const SAMMEL = [], SAMMEL_G = new Map();
+  {
+    const famOf = new Map(); for (const s of DATA) if (s.g && !famOf.has(s.g)) famOf.set(s.g, s.f);
+    for (const g of [...famOf.keys()].sort((a, b) => coll.compare(a, b))) {
+      const fotos = UNID[g] || [];
+      const rec = { k: "sg-" + g, n: `${g} unident.`, de: "", a: "", f: famOf.get(g), g, sammel: true, p: null, fotos,
+        o: 0, io: 0, c: [], ct: [], cc: [], x: false, u: false, src: [], hay: `${g} unident unbestimmt sammelgruppe`.toLowerCase() };
+      SAMMEL.push(rec); SAMMEL_G.set(g, rec); BYKEY.set(rec.k, rec);
+    }
+  }
+  // Sammelgruppe nach der Gattung einfügen, wenn sie zu den Filtern passt
+  function sammelOk(rec) {
+    if (state.family && rec.f !== state.family) return false;
+    if (state.genus && rec.g !== state.genus) return false;
+    if (state.abc && rec.g[0].toUpperCase() !== state.abc) return false;
+    if (state.conts.size || state.country || state.status || state.license === "commercial") return false;
+    if (state.onlyPhoto && !rec.fotos.length) return false;
+    const terms = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+    return terms.every((t) => rec.hay.includes(t));
+  }
+  function withSammel(list) {
+    if (state.onlySammel) return SAMMEL.filter(sammelOk);
+    const last = new Map(); list.forEach((x, i) => last.set(x.g, i));
+    const out = [];
+    list.forEach((x, i) => {
+      out.push(x);
+      if (last.get(x.g) === i) { const r = SAMMEL_G.get(x.g); if (r && sammelOk(r)) out.push(r); }
+    });
+    return out;
+  }
 
   const state = {
+    onlySammel: false,
     q: "", abc: "", sort: "name", group: "", family: "", genus: "", license: "", status: "", country: "", corder: "alpha", cletter: "",
     conts: new Set(), onlyPhoto: true, hideFossil: true, view: "grid", shown: PAGE,
   };
@@ -375,7 +408,20 @@
     (s.u ? ' <span class="tag warn" title="Nicht im Catalogue of Life: neu beschrieben, noch nicht erfasst oder veralteter Name">unsicher</span>' : "") +
     (NEW.has(s.n) ? ' <span class="tag new">neu</span>' : "");
 
+  function sammelCard(s) {
+    const f = s.fotos[0];
+    return `<article class="card sammel" tabindex="0" data-k="${esc(s.k)}">
+      <div class="img">${f ? `<img src="${esc(f.u)}" alt="${esc(s.g)} unident." loading="lazy" referrerpolicy="no-referrer">` : PLACEHOLDER}</div>
+      <div class="body">
+        <h3><i>${esc(s.g)}</i> unident.</h3>
+        <p class="auth">Sammelgruppe · ${s.fotos.length ? `${fmt.format(s.fotos.length)} ${s.fotos.length === 1 ? "Foto" : "Fotos"}` : "noch keine Fotos"}</p>
+        <p class="common">alle nicht näher bestimmten Arten dieser Gattung</p>
+        <p class="tax"><span>${esc(s.f)}</span> › <i>${esc(s.g)}</i></p>
+      </div>
+    </article>`;
+  }
   function card(s) {
+    if (s.sammel) return sammelCard(s);
     return `<article class="card" tabindex="0" data-k="${esc(s.k)}">
       <div class="img">${s.p ? imgTag(s, s.n) : ufOf(s) ? ufImg(ufOf(s)[0], s.n) + ufBadge(ufOf(s)[0]) : PLACEHOLDER}</div>
       ${s.p ? `<p class="credit">${credit(s.p, true)}</p>` : ufOf(s) ? `<p class="credit uf">${ufCredit(ufOf(s)[0])}</p>` : ""}
@@ -389,6 +435,7 @@
     </article>`;
   }
   function row(s) {
+    if (s.sammel) return `<tr class="sammel" data-k="${esc(s.k)}" tabindex="0"><td class="thumb">${s.fotos[0] ? `<img src="${esc(s.fotos[0].u)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}</td><td><i>${esc(s.g)}</i> unident.<div class="auth">Sammelgruppe · ${fmt.format(s.fotos.length)} Fotos</div></td><td><i>${esc(s.g)}</i></td><td>${esc(s.f)}</td><td></td><td class="tnum">–</td></tr>`;
     return `<tr data-k="${esc(s.k)}" tabindex="0">
       <td class="thumb">${s.p ? imgTag(s, "") : ""}</td>
       <td><i>${esc(s.n)}</i>${flags(s)}<div class="auth">${esc(s.a)}</div></td>
@@ -503,14 +550,20 @@
     drawActive(); drawQuick(); drawStats();
     if (resetShown) state.shown = PAGE;
     current = filtered().sort(SORTS[state.sort]);
+    const arten = current;                              // zählbare Arten (ohne Sammelgruppen)
+    current = withSammel(current);
     const groups = grouped(current);
     const total = groups.reduce((n, [, l]) => n + l.length, 0);
     // Anzahl klar als Ergebnis der gewählten Filter beschreiben
-    const nArt = `<b>${fmt.format(current.length)} ${current.length === 1 ? "Art" : "Arten"}</b>`;
+    const nArt = `<b>${fmt.format(arten.length)} ${arten.length === 1 ? "Art" : "Arten"}</b>`;
     const by = [state.q.trim() ? "Suche" : "", nf ? (nf === 1 ? "Filter" : `${nf} Filter`) : ""].filter(Boolean).join(" und ");
     // Die Trefferzahl erscheint erst, wenn gesucht oder gefiltert wird
     $("count-text").hidden = !by;
-    const nWith = current.filter((x) => x.p || ufOf(x)).length, nAll = (() => { const w = state.onlyPhoto; state.onlyPhoto = false; const r = filtered().length; state.onlyPhoto = w; return r; })();
+    const nWith = arten.filter((x) => x.p || ufOf(x)).length, nAll = (() => { const w = state.onlyPhoto; state.onlyPhoto = false; const r = filtered().length; state.onlyPhoto = w; return r; })();
+    if (state.onlySammel) {
+      $("count-text").hidden = false;
+      $("count-text").innerHTML = `<b>${fmt.format(current.length)} ${current.length === 1 ? "Gattung" : "Gattungen"}</b> mit „unident.“-Sammelgruppe · Sammelgruppen zählen nicht als Arten`;
+    } else
     $("count-text").innerHTML = (by ? `Ergebnis für Ihre Filter: <b>${fmt.format(nWith)} ${nWith === 1 ? "Art" : "Arten"}</b> mit Foto / <b>${fmt.format(nAll)} ${nAll === 1 ? "Art" : "Arten"}</b> gesamt`
       : `${state.onlyPhoto ? `${nArt} mit Foto` : `Alle ${nArt}`} · kein Filter gesetzt`) +
       (state.group ? ` in ${fmt.format(groups.length)} ${groups.length === 1 ? "Gruppe" : "Gruppen"}` : "");
@@ -531,7 +584,7 @@
     $("list").innerHTML = html;
     if (GBK) GBK.einpassen($("list"));
     lazy($("list"));
-    $("fd-count").textContent = `${fmt.format(current.length)} ${current.length === 1 ? "Art" : "Arten"} anzeigen`;
+    $("fd-count").textContent = state.onlySammel ? `${fmt.format(current.length)} ${current.length === 1 ? "Gattung" : "Gattungen"} anzeigen` : `${fmt.format(arten.length)} ${arten.length === 1 ? "Art" : "Arten"} anzeigen`;
     $("more").hidden = state.shown >= total;
     $("more").textContent = `Weitere Arten anzeigen (${fmt.format(Math.max(0, total - state.shown))} übrig)`;
     { const was = state.onlyPhoto; state.onlyPhoto = false; const base = filtered(); state.onlyPhoto = was;
@@ -1256,9 +1309,17 @@
     h += `<p class="muted small">👁️ Beobachtungen (z. B. iNaturalist, nur Forschungsqualität und frei lebend), 🏛️ Museumsbelege, 📖 Fachliteratur (regionale Artenliste, Verbreitungsangabe oder Fundort mit Koordinaten). Laborproben und Tiere aus Haltung zählen nicht. Kursiv: weniger als 5 Nachweise, eventuell eingeschleppt oder unbeständig. Quelle: <a href="https://www.gbif.org/occurrence/search?taxon_key=${esc(s.gk || "")}" target="_blank" rel="noopener">GBIF</a>, Plazi.</p>`;
     return h;
   }
+  function sammelDetail(s) {
+    const fotos = s.fotos.map((f, i) => `<a class="gthumb" href="${esc(f.ref)}" target="_blank" rel="noopener" title="Foto: ${esc(f.by || "")} · ${esc(f.lic || "")}"><img src="${esc(f.u)}" alt="${esc(s.g)} unident. Foto ${i + 1}" loading="lazy" referrerpolicy="no-referrer"></a>`).join("");
+    return `<div class="d-head"><h2><i>${esc(s.g)}</i> unident.</h2>
+      <p class="muted">Sammelgruppe der Gattung <i>${esc(s.g)}</i> (${esc(s.f)}). Hier stehen alle Fotos, die nur auf Gattungsebene bestimmt sind. Darin können verschiedene Arten stecken, die sich auf dem Foto nicht sicher bestimmen lassen. Diese Sammelgruppe zählt nicht als Art.</p></div>
+      ${s.fotos.length ? `<h3 class="d-h">Fotos <small>${fmt.format(s.fotos.length)}</small></h3><div class="gallery">${fotos}</div>
+      <p class="muted small">Freie Lizenzen (CC0, CC BY, CC BY-SA, CC BY-NC). Antippen öffnet die Beobachtung bei iNaturalist.</p>` : `<p class="muted">Für diese Gattung gibt es noch keine Fotos.</p>`}`;
+  }
   function detail(k) {
     const s = BYKEY.get(String(k));
     if (!s) return;
+    if (s.sammel) { openDialog(sammelDetail(s)); return; }
     const srcs = (s.src || []).map((q) => {
       const u = SRC_LINK[q] && SRC_LINK[q](s);
       return u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${SRC_NAME[q]} ↗</a>` : `<span>${SRC_NAME[q] || esc(q)}</span>`;
@@ -1395,6 +1456,7 @@
     state.onlyPhoto = b.dataset.ph === "1"; $("onlyPhoto").checked = state.onlyPhoto; render();
   });
   $("hideFossil").addEventListener("change", (e) => { state.hideFossil = e.target.checked; render(); });
+  $("onlySammel").addEventListener("change", (e) => { state.onlySammel = e.target.checked; render(); });
   if (SA && Object.keys(UF).length) {
     $("lic-alle").textContent = "alle Fotos, auch nicht frei lizenzierte (©)";
     $("lic-frei").hidden = false;

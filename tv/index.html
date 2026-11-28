@@ -26,6 +26,7 @@
 <script src="../data/remote.js"></script>
 <script src="../data/netzfotos.js"></script>
 <script src="../data/unfrei.js"></script>
+<script src="../data/unident.js"></script>
 <script src="../data/unbestimmt.js"></script>
 <script>
 // Bewusst sehr einfacher, alter JavaScript-Stil (ES5): läuft auch in den Browsern älterer Fernseher.
@@ -62,6 +63,11 @@
     var uu = RU[U[i].k]; if (!uu || /artificially-generated/.test(uu)) continue;
     var up = U[i].p || {};
     liste.push({ n: (U[i].t || "Mantodea") + " · unbestimmter Fund", a: U[i].pl || "", u: uu, by: up.by || "", l: LIZ[up.l] || up.l || "", q: up.src || "iNaturalist", w: Math.random() * 2 });
+  }
+  // Sammelgruppen „[Gattung] unident.“: alle Fotos der Gattung (zählen nicht als Art)
+  var SG = window.MANTODEA_UNIDENT || {}, sg;
+  for (sg in SG) if (SG.hasOwnProperty(sg)) for (m = 0; m < SG[sg].length; m++) {
+    liste.push({ n: sg + " unident.", a: "Sammelgruppe", u: SG[sg][m].u, by: SG[sg][m].by || "", l: LIZ[SG[sg][m].lic] || SG[sg][m].lic || "", q: "iNaturalist", w: Math.random() * 2 });
   }
   // jedes Foto nur einmal (gleiches iNaturalist-Foto in anderer Größe zählt als dasselbe)
   function schluessel(u) {

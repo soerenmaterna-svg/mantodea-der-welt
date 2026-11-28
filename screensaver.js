@@ -22,13 +22,16 @@
   const groesser = (u) => (u || "").replace(/\/full\/\^?\d+,\//, "/full/^1600,/");
   const pool = UI.DATA.filter((s) => hasTitle(s) || ((RM[s.k] || {}).g || []).length || NETZ[s.k] || UNFREI[s.k]);
   // unbestimmte Funde (nur bis zur Gattung oder Familie bestimmt) als eigene Einträge
-  let UNB = [];
+  // Sammelgruppen „[Gattung] unident.“: alle Fotos der Gattung (zählen nicht als Art), gehören zu den unbestimmten Funden
+  const SAMM = Object.entries(window.MANTODEA_UNIDENT || {}).flatMap(([g, fs]) => fs.map((f) => ({ s: { k: "sg-" + g, n: g + " unident.", de: "Sammelgruppe", ct: [], unb: true },
+    url: f.u, by: f.by, l: f.lic, q: "iNaturalist", ref: f.ref, pl: "" })));
+  let UNB = [...SAMM];
   const buildUnb = () => (window.MANTODEA_UNBESTIMMT || []).filter((o) => RMU[o.k] && !/artificially-generated/.test(RMU[o.k])).map((o) => ({
     s: { k: o.k, n: o.t || "Mantodea", de: (o.tn ? o.tn + " – " : "") + "unbestimmter Fund", ct: [], unb: true },
     url: RMU[o.k], by: o.p && o.p.by, l: o.p && o.p.l, q: (o.p && o.p.src) || "iNaturalist", ref: o.p && o.p.ref, pl: o.pl }));
   // die Liste der unbestimmten Funde wird sonst erst in ihrer Ansicht geladen
-  if (window.MANTODEA_UNBESTIMMT) UNB = buildUnb();
-  else if (UI.loadScript) UI.loadScript("data/unbestimmt.js").then(() => { UNB = buildUnb(); }).catch(() => {});
+  if (window.MANTODEA_UNBESTIMMT) UNB = [...buildUnb(), ...SAMM];
+  else if (UI.loadScript) UI.loadScript("data/unbestimmt.js").then(() => { UNB = [...buildUnb(), ...SAMM]; }).catch(() => {});
   const weight = (s) => (s.p && s.p.front ? 4 : 1) + Math.min(4, Math.log10(1 + (s.io || 0)));
   let order = [], pos = -1, timer = null, cur = 0, running = false, paused = false, endTimer = null, lock = null;
   // ---------- Einstellungen: welche Fotos (gespeichert im Browser)

@@ -1277,3 +1277,7 @@ html.mdw-gast dialog#vgl-dlg::backdrop { background: #1a2b17; }
 .lokal-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .lokal-btns button, .lokal-btns a { font: inherit; font-size: .85rem; padding: 6px 12px; border-radius: 10px; border: 1px solid #b8922c; background: #fff; color: #5a3c00; cursor: pointer; text-decoration: none; }
 .lokal-btns .lokal-mail { background: #3f7d3a; border-color: #3f7d3a; color: #fff; }
+
+/* Sammelgruppen „[Gattung] unident.“: gestrichelter Rahmen, damit sie als Sammelgruppe erkennbar sind */
+.card.sammel { border-style: dashed; border-color: #b8922c; background: #fffaf0; }
+tr.sammel td { background: #fffaf0; }
