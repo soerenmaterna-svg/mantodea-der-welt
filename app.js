@@ -936,10 +936,12 @@
   const lokalLoad = () => { try { const v = JSON.parse(localStorage.getItem(LOKAL_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
   const lokalSave = () => { try { localStorage.setItem(LOKAL_KEY, JSON.stringify(lokal)); } catch (e) { /* Speicher voll: egal */ } };
   let lokal = lokalLoad(), festFromFile = [], dbMoves = [];
+  let zoomRedraw = null;                             // zeichnet die geöffnete Vergrößerung neu
   function rebuildMoves() {
     liveMoves.length = 0;
     [...festFromFile, ...dbMoves, ...lokal].sort((a, b) => String(a.zeit).localeCompare(String(b.zeit))).forEach((m) => liveMoves.push(m));
     refreshMoves();
+    if (zoomRedraw) zoomRedraw();
   }
   // Übernommene Zuordnungen (von uns in data/zuordnungen.json eingetragen) für alle Besucher
   fetch("data/zuordnungen.json?t=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.json() : [])).then((list) => { festFromFile = Array.isArray(list) ? list : []; rebuildMoves(); }).catch(() => {});
@@ -1137,7 +1139,7 @@
     else if (s.p) { try { list.push({ src: hdSrc(hdf) || await imgData(s), cap: credit(s.p, false), ref: s.p.ref, a: s.p.front ? "♀ adultes Weibchen" : "" }); } catch (e) { /* ohne Titelbild */ } }
     else start = Math.max(0, start - 1);
     for (const [gi, it] of galItems.entries()) { const g = it.g, [lab, lurl] = LICS[g.l] || [g.l, "#"];
-      list.push({ gi, src: it.src, a: g.a, ref: g.ref, cap: `${g.src === "Fachliteratur" ? "Abbildung" : "Foto"}: ${esc(g.by || "siehe Quelle")} · <a href="${lurl}" target="_blank" rel="noopener license">${esc(lab)}</a> · ${esc(g.src)}` }); }
+      list.push({ gi, key: moveKey(g), src: it.src, a: g.a, ref: g.ref, cap: `${g.src === "Fachliteratur" ? "Abbildung" : "Foto"}: ${esc(g.by || "siehe Quelle")} · <a href="${lurl}" target="_blank" rel="noopener license">${esc(lab)}</a> · ${esc(g.src)}` }); }
     if (!list.length) return;
     let idx = Math.min(start, list.length - 1);
     const lb = $("lightbox");
@@ -1146,13 +1148,19 @@
       <div class="zstage"><a class="zlink" target="_blank" rel="noopener"><img alt="${esc(s.n)}" draggable="false"></a></div>
       ${list.length > 1 ? `<button type="button" class="znav prev" aria-label="Vorheriges Foto">‹</button><button type="button" class="znav next" aria-label="Nächstes Foto">›</button>` : ""}
       <div class="ztools"><button type="button" data-zz="out" aria-label="Verkleinern">－</button><button type="button" data-zz="reset" aria-label="Zurücksetzen">1:1</button><button type="button" data-zz="in" aria-label="Vergrößern">＋</button><span class="zcount"></span>${titleWritable ? `<button type="button" class="zset" hidden>🖼️ Als Hauptbild verwenden</button>` : ""}</div>
-      <div class="zmv" hidden><button type="button" data-zm="falsch">⚠️ Art falsch</button><button type="button" data-zm="anders">➡️ Andere Art zuordnen</button></div>
+      <div class="zmv" hidden><button type="button" data-zm="falsch">⚠️ Art falsch</button><button type="button" data-zm="anders">➡️ Andere Art zuordnen</button><button type="button" data-zm="undo" hidden>↩ Änderung rückgängig machen</button></div>
       <p class="zhint">Foto antippen: Original in voller Auflösung öffnen · zwei Finger oder ＋/－: zoomen</p>
       <p class="zcap"></p>`;
     lb.hidden = false;
     lb.querySelector(".zmv").addEventListener("click", async (e) => {
       const b = e.target.closest("[data-zm]"); if (!b) return;
       const it = list[idx], g = it && it.gi !== undefined && galItems[it.gi] && galItems[it.gi].g; if (!g) return;
+      if (b.dataset.zm === "undo") {
+        const key = moveKey(g);
+        lokal = lokal.filter((m) => m.foto !== key); lokalSave(); rebuildMoves();
+        b.textContent = "✓ rückgängig gemacht"; b.disabled = true;
+        return;
+      }
       if (b.dataset.zm === "falsch") { b.disabled = true; await saveMove(s, g, "falsch", null); b.disabled = false; }
       else openMovePicker(s, g);
     });
@@ -1179,10 +1187,13 @@
       lb.querySelector(".zcap").innerHTML = `${fo ? `<b class="zfo">📍 ${esc(fo)}</b><br>` : ""}${it.a ? `<b>${esc(it.a)}</b> · ` : ""}${it.cap}${it.ref ? ` · <a href="${esc(it.ref)}" target="_blank" rel="noopener">Original in voller Größe ↗</a>` : ""}`;
       const c = lb.querySelector(".zcount"); if (c) c.textContent = list.length > 1 ? `${idx + 1} / ${list.length}` : "";
       const mv = lb.querySelector(".zmv"); if (mv) mv.hidden = it.gi === undefined || (!!moveDb && !titleWritable);
+      const un = lb.querySelector('[data-zm="undo"]');
+      if (un) { const key = it.key; un.hidden = !key || !lokal.some((m) => m.foto === key); un.disabled = false; un.textContent = "↩ Änderung rückgängig machen"; }
       const zs = lb.querySelector(".zset");
       if (zs) { const isT = it.ref && it.ref === (titleRef(s.k) || (s.p && s.p.ref)); zs.hidden = it.gi === undefined; zs.disabled = isT; zs.textContent = isT ? "✓ Ist das Hauptbild" : "🖼️ Als Hauptbild verwenden"; }
     };
     show(idx);
+    zoomRedraw = () => { if (!lb.hidden) show(idx); };
     stage.onwheel = (e) => { e.preventDefault(); zoomAt(e.clientX, e.clientY, Math.exp(-Math.max(-100, Math.min(100, e.deltaY)) * 0.004)); };
     const ptr = new Map(); let pinch = null, moved = false, lastTap = 0, sx = 0;
     stage.onpointerdown = (e) => { ptr.set(e.pointerId, [e.clientX, e.clientY]); moved = false; sx = e.clientX; if (z.k > 1.01 || ptr.size > 1) { try { stage.setPointerCapture(e.pointerId); } catch (err) { /* egal */ } } };
