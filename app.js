@@ -1310,16 +1310,28 @@
     return h;
   }
   function sammelDetail(s) {
-    const fotos = s.fotos.map((f, i) => `<a class="gthumb" href="${esc(f.ref)}" target="_blank" rel="noopener" title="Foto: ${esc(f.by || "")} · ${esc(f.lic || "")}"><img src="${esc(f.u)}" alt="${esc(s.g)} unident. Foto ${i + 1}" loading="lazy" referrerpolicy="no-referrer"></a>`).join("");
+    // Fotos wie bei einer Art: Vergrößerung mit „Art falsch“ und „Andere Art zuordnen“ (galItems wird für die Vergrößerung gesetzt)
+    galItems = s.fotos.map((f) => ({ src: f.u, thumb: f.u, g: { u: f.u, by: f.by || "", l: f.lic || "", src: "iNaturalist", ref: f.ref || "", a: "" } }));
+    const fotos = s.fotos.map((f, i) => {
+      const g = galItems[i].g, lm = latestMove(moveKey(g));
+      const out = lm && lm.von === s.k && lm.nach !== s.k;
+      return `<button type="button" class="gthumb${out ? " moved" : ""}" data-gi="${i}" title="Foto: ${esc(f.by || "")} · ${esc(f.lic || "")}"><img src="${esc(f.u)}" alt="${esc(s.g)} unident. Foto ${i + 1}" loading="lazy" referrerpolicy="no-referrer">${moveBadge(g, s)}</button>`;
+    }).join("");
     return `<div class="d-head"><h2><i>${esc(s.g)}</i> unident.</h2>
       <p class="muted">Sammelgruppe der Gattung <i>${esc(s.g)}</i> (${esc(s.f)}). Hier stehen alle Fotos, die nur auf Gattungsebene bestimmt sind. Darin können verschiedene Arten stecken, die sich auf dem Foto nicht sicher bestimmen lassen. Diese Sammelgruppe zählt nicht als Art.</p></div>
-      ${s.fotos.length ? `<h3 class="d-h">Fotos <small>${fmt.format(s.fotos.length)}</small></h3><div class="gallery">${fotos}</div>
-      <p class="muted small">Freie Lizenzen (CC0, CC BY, CC BY-SA, CC BY-NC). Antippen öffnet die Beobachtung bei iNaturalist.</p>` : `<p class="muted">Für diese Gattung gibt es noch keine Fotos.</p>`}`;
+      ${s.fotos.length ? `<h3 class="d-h">Fotos <small>${fmt.format(s.fotos.length)}</small> <small>· antippen zum Vergrößern</small></h3><div class="gallery" id="sg-gal">${fotos}</div>
+      <p class="muted small">Freie Lizenzen (CC0, CC BY, CC BY-SA, CC BY-NC). Foto in der Vergrößerung öffnet die Beobachtung bei iNaturalist.</p>` : `<p class="muted">Für diese Gattung gibt es noch keine Fotos.</p>`}
+      <div id="lightbox" class="lightbox zoomer" hidden></div>`;
   }
   function detail(k) {
     const s = BYKEY.get(String(k));
     if (!s) return;
-    if (s.sammel) { openDialog(sammelDetail(s)); return; }
+    if (s.sammel) {
+      openDialog(sammelDetail(s));
+      const box = document.getElementById("sg-gal");
+      if (box) box.onclick = (e) => { const b = e.target.closest(".gthumb"); if (b) openZoom(s, +b.dataset.gi + 1); };
+      return;
+    }
     const srcs = (s.src || []).map((q) => {
       const u = SRC_LINK[q] && SRC_LINK[q](s);
       return u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${SRC_NAME[q]} ↗</a>` : `<span>${SRC_NAME[q] || esc(q)}</span>`;

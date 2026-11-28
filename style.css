@@ -1281,3 +1281,5 @@ html.mdw-gast dialog#vgl-dlg::backdrop { background: #1a2b17; }
 /* Sammelgruppen „[Gattung] unident.“: gestrichelter Rahmen, damit sie als Sammelgruppe erkennbar sind */
 .card.sammel { border-style: dashed; border-color: #b8922c; background: #fffaf0; }
 tr.sammel td { background: #fffaf0; }
+
+.gthumb.moved { opacity: .45; }
