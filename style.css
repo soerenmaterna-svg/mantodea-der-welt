@@ -1283,3 +1283,14 @@ html.mdw-gast dialog#vgl-dlg::backdrop { background: #1a2b17; }
 tr.sammel td { background: #fffaf0; }
 
 .gthumb.moved { opacity: .45; }
+
+/* Sammelgruppe: Übersicht je Foto (Fundort, Vermutung, Art zuordnen) */
+.sg-list { display: flex; flex-direction: column; gap: 10px; }
+.sg-row { display: grid; grid-template-columns: 120px 1fr auto; gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--line, #d8e3d0); border-radius: 12px; background: #fff; }
+.sg-row .gthumb { width: 120px; height: 120px; }
+.sg-row .sg-info { font-size: .92rem; line-height: 1.45; }
+.sg-row.moved { opacity: .5; }
+.sg-row .sg-zuordnen { white-space: nowrap; }
+.sg-vm { display: inline-block; background: #fff4d6; color: #5a3c00; border: 1px solid #e0b84a; border-radius: 8px; padding: 1px 8px; margin: 1px 2px; font-size: .85rem; }
+.as-item.as-vorschlag { background: #fffaf0; border-left: 4px solid #e0b84a; }
+@media (max-width: 640px) { .sg-row { grid-template-columns: 90px 1fr; } .sg-row .sg-zuordnen { grid-column: 1 / -1; } }

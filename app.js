@@ -1003,8 +1003,8 @@
   fetch("data/zuordnungen.json?t=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.json() : [])).then((list) => { festFromFile = Array.isArray(list) ? list : []; rebuildMoves(); }).catch(() => {});
   const lokalText = () => {
     const zeilen = lokal.map((m, i) => (m.typ === "falsch"
-      ? `${i + 1}. Art falsch: Foto aus „${m.von_n}“ (${m.u || m.ref})`
-      : `${i + 1}. Foto aus „${m.von_n}“ in „${m.nach_n}“ verschieben (${m.u || m.ref})`));
+      ? `${i + 1}. Art falsch: Foto aus „${m.von_n}“ (${m.u || m.ref})${m.fo ? ` · Fundort: ${m.fo}` : ""}`
+      : `${i + 1}. Foto aus „${m.von_n}“ in „${m.nach_n}“ verschieben (${m.u || m.ref})${m.fo ? ` · Fundort: ${m.fo}` : ""}${m.cc ? ` · Land: ${m.cc}` : ""}`));
     const daten = lokal.map(({ id, ...rest }) => rest);
     return `Bitte übernimm diese Zuordnungen in die Seite Mantodea der Welt (Datei data/zuordnungen.json). Jede Zeile ist eine Änderung, die jemand im Browser gemacht hat.\n\n${zeilen.join("\n")}\n\nDaten zum Einfügen:\n${JSON.stringify(daten, null, 1)}`;
   };
@@ -1044,13 +1044,18 @@
   }
   function drawMove() {
     const q = $("mv-q").value.trim().toLowerCase(), cur = mvCtx && mvCtx.s;
+    // Vermutungen nach Fundort (nur bei Sammelgruppen-Fotos mit bekanntem Land): oben und markiert
+    const vorschlag = cur && cur.sammel && mvCtx.g && mvCtx.g.cc ? vermutung(cur.g, mvCtx.g.cc) : [];
+    const vk = new Set(vorschlag.map((x) => x.k));
     let list = q ? DATA.filter((x) => x.hay && x.hay.includes(q)) : DATA.filter((x) => cur && x.g === cur.g);
     if (!q && list.length < 5 && cur) list = list.concat(DATA.filter((x) => x.f === cur.f && x.g !== cur.g));
-    list = list.filter((x) => !x.x && cur && x.k !== cur.k).sort((a, b) => (b.p ? 1 : 0) - (a.p ? 1 : 0) || mvColl.compare(a.n, b.n)).slice(0, 40);
-    $("mv-hint").textContent = q ? `${list.length} Treffer` : cur ? `Arten der Gattung ${cur.g} – oder oben suchen` : "";
-    $("mv-list").innerHTML = list.map((x) => `<div class="as-item"><div class="as-tx"><b><i>${esc(x.n)}</i></b>
+    list = list.filter((x) => !x.x && cur && x.k !== cur.k && !vk.has(x.k)).sort((a, b) => (b.p ? 1 : 0) - (a.p ? 1 : 0) || mvColl.compare(a.n, b.n));
+    const alle = [...vorschlag, ...list].slice(0, 45);
+    $("mv-hint").textContent = q ? `${list.length} Treffer` : vorschlag.length ? `Vermutung nach Fundort (${mvCtx.g.fo || "Land " + mvCtx.g.cc}) oben markiert` : cur ? `Arten der Gattung ${cur.g} – oder oben suchen` : "";
+    $("mv-list").innerHTML = alle.map((x) => `<div class="as-item${vk.has(x.k) ? " as-vorschlag" : ""}"><div class="as-tx"><b><i>${esc(x.n)}</i></b>
+      ${vk.has(x.k) ? `<span class="sg-vm">Vermutung nach Fundort</span>` : ""}
       <span class="muted small">${esc([x.de || x.en, x.f].filter(Boolean).join(" · "))}</span>
-      <span class="as-ib"><button type="button" class="primary small" data-mv="${esc(x.k)}">Hierher verschieben</button></span></div></div>`).join("") || `<p class="muted">Keine Art gefunden.</p>`;
+      <span class="as-ib"><button type="button" class="primary small" data-mv="${esc(x.k)}">${cur && cur.sammel ? "Art zuordnen" : "Hierher verschieben"}</button></span></div></div>`).join("") || `<p class="muted">Keine Art gefunden.</p>`;
   }
   function openMovePicker(s, g) {
     mvCtx = { s, g }; const d = moveDialog();
@@ -1068,7 +1073,7 @@
     const web = /^https?:/.test(g.u || "");
     if (typ === "verschoben" && !web) { alert("Dieses Foto kann nicht verschoben werden."); return; }
     const rec = { foto: moveKey(g), u: web ? g.u : "", by: g.by || "", l: g.l || "", src: g.src || "", ref: g.ref || "", a: g.a || "",
-      von: s.k, von_n: s.n, nach: n ? n.k : "", nach_n: n ? n.n : "", typ, zeit: new Date().toISOString() };
+      fo: g.fo || "", cc: g.cc || "", von: s.k, von_n: s.n, nach: n ? n.k : "", nach_n: n ? n.n : "", typ, zeit: new Date().toISOString() };
     if (!moveDb) {
       lokal.push({ ...rec, id: "lokal-" + Date.now() }); lokalSave(); rebuildMoves();
       if ($("mv-dlg")) $("mv-dlg").close();
@@ -1243,6 +1248,9 @@
       lb.querySelector(".zcap").innerHTML = `${fo ? `<b class="zfo">📍 ${esc(fo)}</b><br>` : ""}${it.a ? `<b>${esc(it.a)}</b> · ` : ""}${it.cap}${it.ref ? ` · <a href="${esc(it.ref)}" target="_blank" rel="noopener">Original in voller Größe ↗</a>` : ""}`;
       const c = lb.querySelector(".zcount"); if (c) c.textContent = list.length > 1 ? `${idx + 1} / ${list.length}` : "";
       const mv = lb.querySelector(".zmv"); if (mv) mv.hidden = it.gi === undefined || (!!moveDb && !titleWritable);
+      const fb = lb.querySelector('[data-zm="falsch"]'), ab = lb.querySelector('[data-zm="anders"]');
+      if (fb) fb.hidden = !!s.sammel;
+      if (ab) ab.textContent = s.sammel ? "➡️ Art zuordnen" : "➡️ Andere Art zuordnen";
       const un = lb.querySelector('[data-zm="undo"]');
       if (un) { const key = it.key; un.hidden = !key || !lokal.some((m) => m.foto === key); un.disabled = false; un.textContent = "↩ Änderung rückgängig machen"; }
       const zs = lb.querySelector(".zset");
@@ -1313,31 +1321,48 @@
     return h;
   }
   function sammelDetail(s) {
-    // Fotos wie bei einer Art: Vergrößerung mit „Art falsch“ und „Andere Art zuordnen“ (galItems wird für die Vergrößerung gesetzt)
-    galItems = s.fotos.map((f) => ({ src: f.u, thumb: f.u, g: { u: f.u, by: f.by || "", l: f.lic || "", src: "iNaturalist", ref: f.ref || "", a: "" } }));
-    const fotos = s.fotos.map((f, i) => {
+    // Fotos wie bei einer Art: Vergrößerung und „Art zuordnen“ (galItems wird für die Vergrößerung gesetzt)
+    galItems = s.fotos.map((f) => ({ src: f.u, thumb: f.u, g: { u: f.u, by: f.by || "", l: f.lic || "", src: "iNaturalist", ref: f.ref || "", a: "", fo: f.fo || "", cc: f.cc || "" } }));
+    const zeilen = s.fotos.map((f, i) => {
       const g = galItems[i].g, lm = latestMove(moveKey(g));
       const out = lm && lm.von === s.k && lm.nach !== s.k;
-      return `<button type="button" class="gthumb${out ? " moved" : ""}" data-gi="${i}" title="Foto: ${esc(f.by || "")} · ${esc(f.lic || "")}"><img src="${esc(f.u)}" alt="${esc(s.g)} unident. Foto ${i + 1}" loading="lazy" referrerpolicy="no-referrer">${moveBadge(g, s)}</button>`;
+      const vm = vermutung(s.g, f.cc).slice(0, 3);
+      const vmHtml = !f.cc ? `<span class="muted">kein Land bekannt</span>`
+        : vm.length ? vm.map((x) => `<span class="sg-vm">${esc(x.n)}</span>`).join(" ") : `<span class="muted">keine Art der Gattung aus diesem Land bekannt</span>`;
+      return `<div class="sg-row${out ? " moved" : ""}">
+        <button type="button" class="gthumb" data-gi="${i}" title="Foto vergrößern"><img src="${esc(f.u)}" alt="${esc(s.g)} unident. Foto ${i + 1}" loading="lazy" referrerpolicy="no-referrer">${moveBadge(g, s)}</button>
+        <div class="sg-info">
+          <div><b>Fundort:</b> ${f.fo ? esc(f.fo) : `<span class="muted">unbekannt</span>`}</div>
+          <div><b>Vermutung:</b> ${vmHtml}</div>
+          <div class="muted small">Foto: ${esc(f.by || "unbekannt")} · ${esc(f.lic || "")} · <a href="${esc(f.ref || "#")}" target="_blank" rel="noopener">Beobachtung ↗</a></div>
+        </div>
+        <button type="button" class="primary small sg-zuordnen" data-sgz="${i}">Art zuordnen</button>
+      </div>`;
     }).join("");
-    return `<div class="d-head"><h2><i>${esc(s.g)}</i> unident.</h2>
-      <p class="muted">Sammelgruppe der Gattung <i>${esc(s.g)}</i> (${esc(s.f)}). Hier stehen alle Fotos, die nur auf Gattungsebene bestimmt sind. Darin können verschiedene Arten stecken, die sich auf dem Foto nicht sicher bestimmen lassen. Diese Sammelgruppe zählt nicht als Art.</p></div>
-      ${s.fotos.length ? `<h3 class="d-h">Fotos <small>${fmt.format(s.fotos.length)}</small> <small>· antippen zum Vergrößern</small></h3><div class="gallery" id="sg-gal">${fotos}</div>
-      <p class="muted small">Freie Lizenzen (CC0, CC BY, CC BY-SA, CC BY-NC). Foto in der Vergrößerung öffnet die Beobachtung bei iNaturalist.</p>` : `<p class="muted">Für diese Gattung gibt es noch keine Fotos.</p>`}
+    return `${!moveDb && lokal.length ? lokalBanner() : ""}<div class="d-head"><h2><i>${esc(s.g)}</i> unident.</h2>
+      <p class="muted">Sammelgruppe der Gattung <i>${esc(s.g)}</i> (${esc(s.f)}). Hier stehen alle Fotos, die nur auf Gattungsebene bestimmt sind. Darin können verschiedene Arten stecken. Die Vermutung kommt aus den Arten dieser Gattung, die im Land des Fotos vorkommen.</p></div>
+      ${s.fotos.length ? `<h3 class="d-h">Fotos <small>${fmt.format(s.fotos.length)}</small></h3><div class="sg-list">${zeilen}</div>
+      <p class="muted small">Freie Lizenzen (CC0, CC BY, CC BY-SA, CC BY-NC).</p>` : `<p class="muted">Für diese Gattung gibt es noch keine Fotos.</p>`}
       <div id="lightbox" class="lightbox zoomer" hidden></div>`;
   }
+  // Vermutung nach Fundort: Arten der Gattung, die im Land des Fotos vorkommen (häufigste zuerst)
+  const vermutung = (genus, cc) => !cc ? [] : DATA.filter((x) => x.g === genus && !x.x && (x.ct || []).includes(cc)).sort((a, b) => (b.io || 0) - (a.io || 0) || coll.compare(a.n, b.n));
   // Sammelgruppe öffnen: alle Fotos der Gattung laden (einmal), dann anzeigen
   async function sammelOpen(s) {
     if (!s.voll) {
       openDialog(`<div class="d-head"><h2><i>${esc(s.g)}</i> unident.</h2><p class="muted">Fotos werden geladen …</p></div>`);
       try { await loadScript("data/unident-alle.js"); } catch (e) { /* Fehler unten */ }
       const all = (window.MANTODEA_UNIDENT || {})[s.g] || [];
-      s.fotos = all.map((f) => ({ u: f.u, ref: f.ref, by: f.by, lic: f.lic, src: f.src })); s.anzahl = s.fotos.length; s.voll = true;
+      s.fotos = all.map((f) => ({ u: f.u, ref: f.ref, by: f.by, lic: f.lic, src: f.src, fo: f.fo || "", cc: f.cc || "" })); s.anzahl = s.fotos.length; s.voll = true;
       if (!s.fotos.length) { openDialog(sammelDetail(s)); return; }
     }
     openDialog(sammelDetail(s));
-    const box = document.getElementById("sg-gal");
-    if (box) box.onclick = (e) => { const b = e.target.closest(".gthumb"); if (b) openZoom(s, +b.dataset.gi + 1); };
+    const box = document.getElementById("d-body");
+    if (box) box.onclick = (e) => {
+      const z = e.target.closest(".sg-list .gthumb"), a = e.target.closest("[data-sgz]");
+      if (z) openZoom(s, +z.dataset.gi + 1);
+      else if (a) { const it = galItems[+a.dataset.sgz]; if (it) openMovePicker(s, it.g); }
+    };
   }
   function detail(k) {
     const s = BYKEY.get(String(k));
