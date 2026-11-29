@@ -25,7 +25,7 @@
   // Sammelgruppen „[Gattung] unident.“: alle Fotos der Gattung (zählen nicht als Art), gehören zu den unbestimmten Funden
   // alle Fotos der Sammelgruppen: data/unident-alle.js wird beim Start der Diashow geladen
   let SAMM = [];
-  const buildSamm = () => Object.entries(window.MANTODEA_UNIDENT || {}).flatMap(([g, fs]) => fs.map((f) => ({ s: { k: "sg-" + g, n: g + " unident.", de: "Sammelgruppe", ct: [], unb: true },
+  const buildSamm = () => Object.entries(window.MANTODEA_UNIDENT || {}).flatMap(([g, fs]) => fs.map((f) => ({ s: { k: "sg-" + g, n: g + " unident.", de: "unbestimmte Arten", ct: [], unb: true },
     url: f.u, by: f.by, l: f.lic, q: "iNaturalist", ref: f.ref, pl: "" })));
   let UNB = [];
   const buildUnb = () => (window.MANTODEA_UNBESTIMMT || []).filter((o) => RMU[o.k] && !/artificially-generated/.test(RMU[o.k])).map((o) => ({

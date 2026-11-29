@@ -416,9 +416,8 @@
     return `<article class="card sammel" tabindex="0" data-k="${esc(s.k)}">
       <div class="img">${f ? `<img src="${esc(f.u)}" alt="${esc(s.g)} unident." loading="lazy" referrerpolicy="no-referrer">` : PLACEHOLDER}</div>
       <div class="body">
-        <span class="sg-tag">Sammelgruppe</span>
         <h3><i>${esc(s.g)}</i> unident.</h3>
-        <p class="auth">Sammelgruppe · ${s.anzahl ? `${fmt.format(s.anzahl)} ${s.anzahl === 1 ? "Foto" : "Fotos"}` : "noch keine Fotos"}</p>
+        <p class="auth">${s.anzahl ? `${fmt.format(s.anzahl)} ${s.anzahl === 1 ? "Foto" : "Fotos"}` : "noch keine Fotos"}</p>
         <p class="common">alle nicht näher bestimmten Arten dieser Gattung</p>
         <p class="tax"><span>${esc(s.f)}</span> › <i>${esc(s.g)}</i></p>
       </div>
@@ -439,7 +438,7 @@
     </article>`;
   }
   function row(s) {
-    if (s.sammel) return `<tr class="sammel" data-k="${esc(s.k)}" tabindex="0"><td class="thumb">${s.fotos[0] ? `<img src="${esc(s.fotos[0].u)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}</td><td><i>${esc(s.g)}</i> unident.<div class="auth">Sammelgruppe · ${fmt.format(s.anzahl)} Fotos</div></td><td><i>${esc(s.g)}</i></td><td>${esc(s.f)}</td><td></td><td class="tnum">–</td></tr>`;
+    if (s.sammel) return `<tr class="sammel" data-k="${esc(s.k)}" tabindex="0"><td class="thumb">${s.fotos[0] ? `<img src="${esc(s.fotos[0].u)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}</td><td><i>${esc(s.g)}</i> unident.<div class="auth">${fmt.format(s.anzahl)} Fotos</div></td><td><i>${esc(s.g)}</i></td><td>${esc(s.f)}</td><td></td><td class="tnum">–</td></tr>`;
     return `<tr data-k="${esc(s.k)}" tabindex="0">
       <td class="thumb">${s.p ? imgTag(s, "") : ""}</td>
       <td><i>${esc(s.n)}</i>${flags(s)}<div class="auth">${esc(s.a)}</div></td>
@@ -566,7 +565,7 @@
     const nWith = arten.filter((x) => x.p || ufOf(x)).length, nAll = (() => { const w = state.onlyPhoto; state.onlyPhoto = false; const r = filtered().length; state.onlyPhoto = w; return r; })();
     if (state.onlySammel) {
       $("count-text").hidden = false;
-      $("count-text").innerHTML = `<b>${fmt.format(current.length)} ${current.length === 1 ? "Gattung" : "Gattungen"}</b> mit „unident.“-Sammelgruppe · Sammelgruppen zählen nicht als Arten`;
+      $("count-text").innerHTML = `<b>${fmt.format(current.length)} ${current.length === 1 ? "Gattung" : "Gattungen"}</b> mit „unident.“-Einträgen · diese Einträge zählen nicht als Arten`;
     } else
     $("count-text").innerHTML = (by ? `Ergebnis für Ihre Filter: <b>${fmt.format(nWith)} ${nWith === 1 ? "Art" : "Arten"}</b> mit Foto / <b>${fmt.format(nAll)} ${nAll === 1 ? "Art" : "Arten"}</b> gesamt`
       : `${state.onlyPhoto ? `${nArt} mit Foto` : `Alle ${nArt}`} · kein Filter gesetzt`) +
@@ -1340,7 +1339,7 @@
       <div class="sgo-liste">${groups.get(k).map(zeile).join("")}</div>`).join("");
     return `${!moveDb && lokal.length ? lokalBanner() : ""}
       <div class="sg-kopf"><h2><i>${esc(s.g)}</i> unident.</h2>
-      <p class="muted">Sammelgruppe der Gattung <i>${esc(s.g)}</i> (${esc(s.f)}). Darin können verschiedene Arten stecken. Die Fotos sind nach Land sortiert. Antippen öffnet ein Foto.</p></div>
+      <p class="muted">Unbestimmte Arten der Gattung <i>${esc(s.g)}</i> (${esc(s.f)}). Darin können verschiedene Arten stecken. Die Fotos sind nach Land sortiert. Antippen öffnet ein Foto.</p></div>
       ${s.fotos.length ? abschnitte : `<p class="muted">Für diese Gattung gibt es noch keine Fotos.</p>`}
       <div id="lightbox" class="lightbox zoomer" hidden></div>`;
   }

@@ -67,7 +67,7 @@
   // Sammelgruppen „[Gattung] unident.“: alle Fotos der Gattung (zählen nicht als Art)
   var SG = window.MANTODEA_UNIDENT || {}, sg;
   for (sg in SG) if (SG.hasOwnProperty(sg)) for (m = 0; m < SG[sg].length; m++) {
-    liste.push({ n: sg + " unident.", a: "Sammelgruppe", u: SG[sg][m].u, by: SG[sg][m].by || "", l: LIZ[SG[sg][m].lic] || SG[sg][m].lic || "", q: "iNaturalist", w: Math.random() * 2 });
+    liste.push({ n: sg + " unident.", a: "unbestimmte Arten", u: SG[sg][m].u, by: SG[sg][m].by || "", l: LIZ[SG[sg][m].lic] || SG[sg][m].lic || "", q: "iNaturalist", w: Math.random() * 2 });
   }
   // jedes Foto nur einmal (gleiches iNaturalist-Foto in anderer Größe zählt als dasselbe)
   function schluessel(u) {
