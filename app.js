@@ -986,7 +986,7 @@
   const movedIn = (k) => liveMoves.filter((m) => m.typ === "verschoben" && m.nach === k && latestMove(m.foto) === m);
   const mvColl = new Intl.Collator("de");
   let mvCtx = null;
-  function refreshMoves() { const k = $("d-body") && $("d-body").dataset.k; const s = k && BYKEY.get(k); if (s && $("detail").open) fillGallery(s); }
+  function refreshMoves() { if (sgState && $("detail").open) { sammelRender(); return; } const k = $("d-body") && $("d-body").dataset.k; const s = k && BYKEY.get(k); if (s && $("detail").open) fillGallery(s); }
   // Ohne Datenbank (GitHub-Fassung): Änderungen bleiben im Browser, bis sie per E-Mail geschickt und von uns übernommen sind
   const LOKAL_KEY = "mantodea-zuordnungen-lokal", MAIL = "soerenmaterna@gmx.de";
   const lokalLoad = () => { try { const v = JSON.parse(localStorage.getItem(LOKAL_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
@@ -1320,53 +1320,84 @@
     h += `<p class="muted small">👁️ Beobachtungen (z. B. iNaturalist, nur Forschungsqualität und frei lebend), 🏛️ Museumsbelege, 📖 Fachliteratur (regionale Artenliste, Verbreitungsangabe oder Fundort mit Koordinaten). Laborproben und Tiere aus Haltung zählen nicht. Kursiv: weniger als 5 Nachweise, eventuell eingeschleppt oder unbeständig. Quelle: <a href="https://www.gbif.org/occurrence/search?taxon_key=${esc(s.gk || "")}" target="_blank" rel="noopener">GBIF</a>, Plazi.</p>`;
     return h;
   }
-  function sammelDetail(s) {
-    // Fotos wie bei einer Art: Vergrößerung und „Art zuordnen“ (galItems wird für die Vergrößerung gesetzt)
-    galItems = s.fotos.map((f) => ({ src: f.u, thumb: f.u, g: { u: f.u, by: f.by || "", l: f.lic || "", src: "iNaturalist", ref: f.ref || "", a: "", fo: f.fo || "", cc: f.cc || "" } }));
-    const zeilen = s.fotos.map((f, i) => {
-      const g = galItems[i].g, lm = latestMove(moveKey(g));
-      const out = lm && lm.von === s.k && lm.nach !== s.k;
-      const vm = vermutung(s.g, f.cc).slice(0, 3);
-      const vmHtml = !f.cc ? `<span class="muted">kein Land bekannt</span>`
-        : vm.length ? vm.map((x) => `<span class="sg-vm">${esc(x.n)}</span>`).join(" ") : `<span class="muted">keine Art der Gattung aus diesem Land bekannt</span>`;
-      return `<div class="sg-row${out ? " moved" : ""}">
-        <button type="button" class="gthumb" data-gi="${i}" title="Foto vergrößern"><img src="${esc(f.u)}" alt="${esc(s.g)} unident. Foto ${i + 1}" loading="lazy" referrerpolicy="no-referrer">${moveBadge(g, s)}</button>
-        <div class="sg-info">
-          <div><b>Fundort:</b> ${f.fo ? esc(f.fo) : `<span class="muted">unbekannt</span>`}</div>
-          <div><b>Vermutung:</b> ${vmHtml}</div>
-          <div class="muted small">Foto: ${esc(f.by || "unbekannt")} · ${esc(f.lic || "")} · <a href="${esc(f.ref || "#")}" target="_blank" rel="noopener">Beobachtung ↗</a></div>
-        </div>
-        <button type="button" class="primary small sg-zuordnen" data-sgz="${i}">Art zuordnen</button>
-      </div>`;
-    }).join("");
-    return `${!moveDb && lokal.length ? lokalBanner() : ""}<div class="d-head"><h2><i>${esc(s.g)}</i> unident.</h2>
-      <p class="muted">Sammelgruppe der Gattung <i>${esc(s.g)}</i> (${esc(s.f)}). Hier stehen alle Fotos, die nur auf Gattungsebene bestimmt sind. Darin können verschiedene Arten stecken. Die Vermutung kommt aus den Arten dieser Gattung, die im Land des Fotos vorkommen.</p></div>
-      ${s.fotos.length ? `<h3 class="d-h">Fotos <small>${fmt.format(s.fotos.length)}</small></h3><div class="sg-list">${zeilen}</div>
-      <p class="muted small">Freie Lizenzen (CC0, CC BY, CC BY-SA, CC BY-NC).</p>` : `<p class="muted">Für diese Gattung gibt es noch keine Fotos.</p>`}
+  // Sammelgruppe: Übersicht nach Land, Einzelfoto mit Schnellzuordnung
+  const landName = (cc) => { if (!cc) return "Land unbekannt"; try { return new Intl.DisplayNames(["de"], { type: "region" }).of(cc) || cc; } catch (e) { return cc; } };
+  let sgState = null;                                  // { s, view: "ov" | Foto-Nummer }
+  const sgGalItems = (s) => s.fotos.map((f) => ({ src: f.u, thumb: f.u, g: { u: f.u, by: f.by || "", l: f.lic || "", src: "iNaturalist", ref: f.ref || "", a: "", fo: f.fo || "", cc: f.cc || "" } }));
+  function sgOverview(s) {
+    galItems = sgGalItems(s);
+    const groups = new Map();
+    s.fotos.forEach((f, i) => { const k = f.cc || ""; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); });
+    const keys = [...groups.keys()].sort((a, b) => (!a ? 1 : !b ? -1 : coll.compare(landName(a), landName(b))));
+    const zeile = (i) => {
+      const f = s.fotos[i], g = galItems[i].g, n = vermutung(s.g, f.cc).length;
+      return `<button type="button" class="sgo-zeile" data-sgo="${i}"><img src="${esc(f.u)}" alt="" loading="lazy" referrerpolicy="no-referrer">
+        <span class="sgo-txt"><b>${f.fo ? esc(f.fo) : "Fundort unbekannt"}</b>
+        <span class="muted small">${n ? `${n} mögliche ${n === 1 ? "Art" : "Arten"} aus diesem Land` : "keine Vermutung"}</span>${moveBadge(g, s)}</span></button>`;
+    };
+    const abschnitte = keys.map((k) => `<h3 class="sgo-land">${esc(landName(k))} <small>${groups.get(k).length}</small></h3>
+      <div class="sgo-liste">${groups.get(k).map(zeile).join("")}</div>`).join("");
+    return `${!moveDb && lokal.length ? lokalBanner() : ""}
+      <div class="sg-kopf"><h2><i>${esc(s.g)}</i> unident.</h2>
+      <p class="muted">Sammelgruppe der Gattung <i>${esc(s.g)}</i> (${esc(s.f)}). Darin können verschiedene Arten stecken. Die Fotos sind nach Land sortiert. Antippen öffnet ein Foto.</p></div>
+      ${s.fotos.length ? abschnitte : `<p class="muted">Für diese Gattung gibt es noch keine Fotos.</p>`}
       <div id="lightbox" class="lightbox zoomer" hidden></div>`;
+  }
+  function sgPhoto(s, i) {
+    galItems = sgGalItems(s);
+    const f = s.fotos[i], g = galItems[i].g, vm = vermutung(s.g, f.cc);
+    const quick = vm.length ? vm.map((x) => `<button type="button" class="sgp-q" data-quick="${esc(x.k)}">${esc(x.n)}</button>`).join("")
+      : `<p class="muted">Für das Land dieses Fotos ist keine Art dieser Gattung bekannt. Bitte „Art zuordnen“ nutzen.</p>`;
+    return `${!moveDb && lokal.length ? lokalBanner() : ""}
+      <button type="button" class="sgp-zurueck" data-back="1">← Übersicht</button>
+      <h2 class="sgp-titel"><i>${esc(s.g)}</i> unident.</h2>
+      <p class="sgp-fo"><b>Fundort:</b> ${f.fo ? esc(f.fo) : "unbekannt"}${f.cc ? ` · ${esc(landName(f.cc))}` : ""}</p>
+      ${moveBadge(g, s)}
+      <img class="sgp-img" data-sgp-zoom="${i}" src="${esc(f.u)}" alt="${esc(s.g)} unident." referrerpolicy="no-referrer">
+      <button type="button" class="sgp-zuordnen primary" data-sgp-assign="${i}">Art zuordnen</button>
+      <h3 class="sgp-h">Schnellzuordnung: Arten dieser Gattung aus diesem Land</h3>
+      <div class="sgp-quick">${quick}</div>
+      <div class="sgp-nav"><button type="button" data-nav="${i - 1}" ${i <= 0 ? "disabled" : ""}>‹ Zurück</button><span>${i + 1} / ${s.fotos.length}</span><button type="button" data-nav="${i + 1}" ${i >= s.fotos.length - 1 ? "disabled" : ""}>Weiter ›</button></div>
+      <p class="muted small">Foto: ${esc(f.by || "unbekannt")} · ${esc(f.lic || "")} · <a href="${esc(f.ref || "#")}" target="_blank" rel="noopener">Beobachtung bei iNaturalist ↗</a></p>
+      <div id="lightbox" class="lightbox zoomer" hidden></div>`;
+  }
+  function sammelRender() {
+    if (!sgState) return;
+    const s = sgState.s;
+    $("d-body").innerHTML = sgState.view === "ov" ? sgOverview(s) : sgPhoto(s, sgState.view);
+    $("d-body").scrollTop = 0; const dlg = $("detail"); if (dlg) dlg.scrollTop = 0;
   }
   // Vermutung nach Fundort: Arten der Gattung, die im Land des Fotos vorkommen (häufigste zuerst)
   const vermutung = (genus, cc) => !cc ? [] : DATA.filter((x) => x.g === genus && !x.x && (x.ct || []).includes(cc)).sort((a, b) => (b.io || 0) - (a.io || 0) || coll.compare(a.n, b.n));
   // Sammelgruppe öffnen: alle Fotos der Gattung laden (einmal), dann anzeigen
   async function sammelOpen(s) {
     if (!s.voll) {
-      openDialog(`<div class="d-head"><h2><i>${esc(s.g)}</i> unident.</h2><p class="muted">Fotos werden geladen …</p></div>`);
-      try { await loadScript("data/unident-alle.js"); } catch (e) { /* Fehler unten */ }
+      openDialog(`<div class="sg-kopf"><h2><i>${esc(s.g)}</i> unident.</h2><p class="muted">Fotos werden geladen …</p></div>`);
+      try { await loadScript("data/unident-alle.js"); } catch (e) { /* Hinweis unten */ }
       const all = (window.MANTODEA_UNIDENT || {})[s.g] || [];
       s.fotos = all.map((f) => ({ u: f.u, ref: f.ref, by: f.by, lic: f.lic, src: f.src, fo: f.fo || "", cc: f.cc || "" })); s.anzahl = s.fotos.length; s.voll = true;
-      if (!s.fotos.length) { openDialog(sammelDetail(s)); return; }
     }
-    openDialog(sammelDetail(s));
-    const box = document.getElementById("d-body");
-    if (box) box.onclick = (e) => {
-      const z = e.target.closest(".sg-list .gthumb"), a = e.target.closest("[data-sgz]");
-      if (z) openZoom(s, +z.dataset.gi + 1);
-      else if (a) { const it = galItems[+a.dataset.sgz]; if (it) openMovePicker(s, it.g); }
+    sgState = { s, view: "ov" };
+    openDialog(sgOverview(s));
+    const box = $("d-body");
+    box.onclick = (e) => {
+      const t = (sel) => e.target.closest(sel);
+      const o = t("[data-sgo]"), b = t("[data-back]"), n = t("[data-nav]"), a = t("[data-sgp-assign]"), z = t("[data-sgp-zoom]"), q = t("[data-quick]");
+      if (o) { sgState.view = +o.dataset.sgo; sammelRender(); }
+      else if (b) { sgState.view = "ov"; sammelRender(); }
+      else if (n) { sgState.view = +n.dataset.nav; sammelRender(); }
+      else if (a) { openMovePicker(s, galItems[+a.dataset.sgpAssign].g); }
+      else if (z) { openZoom(s, +z.dataset.sgpZoom + 1); }
+      else if (q) {
+        const k = q.dataset.quick, nach = DATA.find((x) => x.k === k), g = galItems[sgState.view] && galItems[sgState.view].g;
+        if (nach && g && confirm(`Foto nach „${nach.n}“ verschieben?`)) saveMove(s, g, "verschoben", nach);
+      }
     };
   }
   function detail(k) {
     const s = BYKEY.get(String(k));
     if (!s) return;
+    sgState = null;
     if (s.sammel) { sammelOpen(s); return; }
     const srcs = (s.src || []).map((q) => {
       const u = SRC_LINK[q] && SRC_LINK[q](s);
