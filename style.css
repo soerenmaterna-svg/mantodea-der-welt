@@ -1319,3 +1319,13 @@ tr.sammel td { background: #fffaf0; }
   .sgo-zeile img { width: 84px; height: 84px; flex-basis: 84px; }
   .sgp-q { font-size: 1rem; padding: 11px 13px; }
 }
+
+/* Sammelgruppe-Übersicht: drei Fotos nebeneinander, platzsparend */
+.sgo-liste { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sgo-zeile { flex-direction: column; align-items: stretch; gap: 6px; padding: 6px; border-radius: 12px; }
+.sgo-zeile img { width: 100%; height: auto; aspect-ratio: 1 / 1; flex: none; border-radius: 8px; }
+.sgo-txt { font-size: .8rem; line-height: 1.25; gap: 2px; min-width: 0; }
+.sgo-txt > b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: 600; }
+.sgo-txt .small { font-size: .7rem; }
+.sgo-txt .mv-tag { position: static; display: inline-block; margin-top: 2px; font-size: .62rem; }
+@media (max-width: 640px) { .sgo-liste { gap: 6px; } .sgo-zeile { padding: 4px; } }
