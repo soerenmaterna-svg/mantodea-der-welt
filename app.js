@@ -1353,7 +1353,11 @@
       <h2 class="sgp-titel"><i>${esc(s.g)}</i> unident.</h2>
       <p class="sgp-fo"><b>Fundort:</b> ${f.fo ? esc(f.fo) : "unbekannt"}${f.cc ? ` · ${esc(landName(f.cc))}` : ""}</p>
       ${moveBadge(g, s)}
-      <img class="sgp-img" data-sgp-zoom="${i}" src="${esc(f.u)}" alt="${esc(s.g)} unident." referrerpolicy="no-referrer">
+      <div class="sgp-bildwrap">
+        <img class="sgp-img" data-sgp-zoom="${i}" src="${esc(f.u)}" alt="${esc(s.g)} unident." referrerpolicy="no-referrer">
+        <button type="button" class="sgp-side links" data-nav="${i - 1}" aria-label="Vorheriges Foto" ${i <= 0 ? "disabled" : ""}>‹</button>
+        <button type="button" class="sgp-side rechts" data-nav="${i + 1}" aria-label="Nächstes Foto" ${i >= s.fotos.length - 1 ? "disabled" : ""}>›</button>
+      </div>
       <button type="button" class="sgp-zuordnen primary" data-sgp-assign="${i}">Art zuordnen</button>
       <h3 class="sgp-h">Schnellzuordnung: Arten dieser Gattung aus diesem Land</h3>
       <div class="sgp-quick">${quick}</div>
@@ -1380,6 +1384,16 @@
     sgState = { s, view: "ov" };
     openDialog(sgOverview(s));
     const box = $("d-body");
+    // Wischen links/rechts zwischen den Fotos der Einzelansicht
+    let tx = null, ty = null;
+    box.addEventListener("touchstart", (e) => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+    box.addEventListener("touchend", (e) => {
+      if (tx === null || !sgState || sgState.view === "ov") { tx = null; return; }
+      const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = null;
+      if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      const neu = sgState.view + (dx < 0 ? 1 : -1);
+      if (neu >= 0 && neu < s.fotos.length) { sgState.view = neu; sammelRender(); }
+    }, { passive: true });
     box.onclick = (e) => {
       const t = (sel) => e.target.closest(sel);
       const o = t("[data-sgo]"), b = t("[data-back]"), n = t("[data-nav]"), a = t("[data-sgp-assign]"), z = t("[data-sgp-zoom]"), q = t("[data-quick]");
