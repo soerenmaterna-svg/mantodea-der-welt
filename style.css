@@ -1336,5 +1336,5 @@ tr.sammel td { background: #fffaf0; }
 .card.sammel .body h3 { color: #5a3c00; font-size: 1.1rem; }
 .card.sammel .body .auth, .card.sammel .body .common { color: #6b5216; font-weight: 600; }
 .card.sammel .tax { color: #6b5216; }
-.sg-tag { position: absolute; top: 8px; left: 8px; z-index: 2; background: #b8922c; color: #fff; font-weight: 700; font-size: .72rem; letter-spacing: .03em; text-transform: uppercase; padding: 3px 8px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+.sg-tag { position: absolute; top: 0; left: 0; right: 0; z-index: 2; background: #b8922c; color: #fff; font-weight: 700; font-size: .8rem; line-height: 1.2; text-align: center; padding: 5px 4px; box-shadow: 0 1px 4px rgba(0,0,0,.3); white-space: nowrap; overflow: hidden; text-overflow: clip; }
 tr.sammel td { background: #fff4d6; font-weight: 600; }
