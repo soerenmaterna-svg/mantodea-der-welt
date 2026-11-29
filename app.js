@@ -414,8 +414,9 @@
   function sammelCard(s) {
     const f = s.fotos[0];
     return `<article class="card sammel" tabindex="0" data-k="${esc(s.k)}">
-      <div class="img">${f ? `<img src="${esc(f.u)}" alt="${esc(s.g)} unident." loading="lazy" referrerpolicy="no-referrer">` : PLACEHOLDER}<span class="sg-tag">Sammelgruppe</span></div>
+      <div class="img">${f ? `<img src="${esc(f.u)}" alt="${esc(s.g)} unident." loading="lazy" referrerpolicy="no-referrer">` : PLACEHOLDER}</div>
       <div class="body">
+        <span class="sg-tag">Sammelgruppe</span>
         <h3><i>${esc(s.g)}</i> unident.</h3>
         <p class="auth">Sammelgruppe · ${s.anzahl ? `${fmt.format(s.anzahl)} ${s.anzahl === 1 ? "Foto" : "Fotos"}` : "noch keine Fotos"}</p>
         <p class="common">alle nicht näher bestimmten Arten dieser Gattung</p>
