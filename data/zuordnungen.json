@@ -38,7 +38,8 @@
   "ref": "https://www.inaturalist.org/observations/180567640",
   "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/314557540/large.jpeg",
   "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/314557540/large.jpeg",
-  "zeit": "2026-11-30T09:22:41.611Z"
+  "zeit": "2026-11-30T09:22:41.611Z",
+  "typ": "hauptbild"
  },
  {
   "t": "h",
@@ -47,7 +48,8 @@
   "ref": "https://www.inaturalist.org/observations/200583214",
   "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/353922496/large.jpeg",
   "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/353922496/large.jpeg",
-  "zeit": "2026-11-30T09:22:41.611Z"
+  "zeit": "2026-11-30T09:22:41.611Z",
+  "typ": "hauptbild"
  },
  {
   "t": "h",
@@ -56,7 +58,8 @@
   "ref": "https://www.inaturalist.org/observations/57271726",
   "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/91335264/large.jpeg",
   "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/91335264/large.jpeg",
-  "zeit": "2026-11-30T09:22:41.611Z"
+  "zeit": "2026-11-30T09:22:41.611Z",
+  "typ": "hauptbild"
  },
  {
   "t": "h",
@@ -65,7 +68,8 @@
   "ref": "https://www.inaturalist.org/observations/22251260",
   "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/34456081/large.jpeg",
   "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/34456081/large.jpeg",
-  "zeit": "2026-11-30T09:22:41.611Z"
+  "zeit": "2026-11-30T09:22:41.611Z",
+  "typ": "hauptbild"
  },
  {
   "t": "h",
@@ -74,7 +78,8 @@
   "ref": "https://www.inaturalist.org/observations/2399965",
   "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/2675071/large.jpg",
   "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/2675071/large.jpg",
-  "zeit": "2026-11-30T09:22:41.611Z"
+  "zeit": "2026-11-30T09:22:41.611Z",
+  "typ": "hauptbild"
  },
  {
   "t": "h",
@@ -83,7 +88,8 @@
   "ref": "https://www.inaturalist.org/observations/30475281",
   "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/47615005/large.jpg",
   "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/47615005/large.jpg",
-  "zeit": "2026-11-30T09:22:41.611Z"
+  "zeit": "2026-11-30T09:22:41.611Z",
+  "typ": "hauptbild"
  },
  {
   "t": "h",
@@ -92,7 +98,8 @@
   "ref": "https://www.inaturalist.org/observations/70495872",
   "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/114617462/large.jpeg",
   "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/114617462/large.jpeg",
-  "zeit": "2026-11-30T09:22:41.611Z"
+  "zeit": "2026-11-30T09:22:41.611Z",
+  "typ": "hauptbild"
  },
  {
   "t": "h",
@@ -101,33 +108,77 @@
   "ref": "https://www.inaturalist.org/observations/146836595",
   "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/252544609/large.jpeg",
   "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/252544609/large.jpeg",
-  "zeit": "2026-11-30T09:22:41.611Z"
- },
- {
-  "t": "h",
-  "k": "c8ZKD",
-  "art": "Acanthops falcataria",
-  "ref": "https://www.inaturalist.org/observations/397546382",
-  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/729150573/large.jpg",
-  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/729150573/large.jpg",
-  "zeit": "2026-11-30T09:22:41.611Z"
- },
- {
-  "t": "h",
-  "k": "c8ZKC",
-  "art": "Acanthops falcata",
-  "ref": "https://www.inaturalist.org/observations/19813355",
-  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/30540399/large.jpg",
-  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/30540399/large.jpg",
-  "zeit": "2026-11-30T09:22:41.611Z"
+  "zeit": "2026-11-30T09:22:41.611Z",
+  "typ": "hauptbild"
  },
  {
   "t": "h",
   "k": "c8ZKB",
   "art": "Acanthops erosula",
-  "ref": "https://www.inaturalist.org/observations/120150644",
-  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/203185382/large.jpg",
-  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/203185382/large.jpg",
-  "zeit": "2026-11-30T09:22:41.611Z"
+  "ref": "https://www.inaturalist.org/observations/122717317",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/207785273/large.jpg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/207785273/large.jpg",
+  "zeit": "2026-11-30T09:50:33.919Z"
+ },
+ {
+  "t": "h",
+  "k": "c8ZKC",
+  "art": "Acanthops falcata",
+  "ref": "https://www.inaturalist.org/observations/39209464",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/62175086/large.jpeg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/62175086/large.jpeg",
+  "zeit": "2026-11-30T09:50:33.919Z"
+ },
+ {
+  "t": "h",
+  "k": "c8ZKD",
+  "art": "Acanthops falcataria",
+  "ref": "https://www.inaturalist.org/observations/167076042",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/289386544/large.jpg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/289386544/large.jpg",
+  "zeit": "2026-11-30T09:50:33.919Z"
+ },
+ {
+  "t": "h",
+  "k": "c64G98",
+  "art": "Acanthops fuscifolia",
+  "ref": "https://www.inaturalist.org/observations/144361904",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/247752137/large.jpeg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/247752137/large.jpeg",
+  "zeit": "2026-11-30T09:50:33.919Z"
+ },
+ {
+  "t": "h",
+  "k": "c8ZKF",
+  "art": "Acanthops godmani",
+  "ref": "https://www.inaturalist.org/observations/177798793",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/309286412/large.jpg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/309286412/large.jpg",
+  "zeit": "2026-11-30T09:50:33.919Z"
+ },
+ {
+  "t": "h",
+  "k": "c8ZKL",
+  "art": "Acanthops parafalcata",
+  "ref": "https://www.inaturalist.org/observations/250783153",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/448593917/large.jpeg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/448593917/large.jpeg",
+  "zeit": "2026-11-30T09:50:33.919Z"
+ },
+ {
+  "t": "h",
+  "k": "c8ZKN",
+  "art": "Acanthops royi",
+  "ref": "https://www.inaturalist.org/observations/411101429",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/756213918/large.jpg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/756213918/large.jpg",
+  "zeit": "2026-11-30T09:50:33.919Z"
  }
 ]
