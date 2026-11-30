@@ -227,10 +227,10 @@
     const r = ((b.r || 0) % 360 + 360) % 360, f = b.f ? -1 : 1, z = b.z || 1;
     const t = b.t || 0, bo = b.b || 0, l = b.l || 0, rr = b.rr || 0, px = b.px || 0, py = b.py || 0;
     if (!r && f === 1 && z === 1 && !t && !bo && !l && !rr && !px && !py) return "";
-    const rad = r * Math.PI / 180, gap = Math.abs(Math.cos(rad)) + Math.abs(Math.sin(rad));  // beim Drehen automatisch so vergrößern, dass keine Ecken leer bleiben
-    const S = z * gap * Math.min(100 / (100 - l - rr), 100 / (100 - t - bo));              // Ausschnitt auf die Fläche vergrößern
+    // object-fit: contain zeigt das ganze Originalfoto, damit man bis an seine Ränder schieben kann (nicht nur den Kachel-Ausschnitt)
+    const S = z * Math.min(100 / (100 - l - rr), 100 / (100 - t - bo));                    // Ausschnitt auf die Fläche vergrößern
     const tx = -((l + (100 - rr)) / 2 - 50) + px, ty = -((t + (100 - bo)) / 2 - 50) + py;  // Ausschnitt in die Mitte, plus Verschiebung
-    return `transform:rotate(${r}deg) scaleX(${f}) scale(${S.toFixed(4)}) translate(${tx.toFixed(3)}%, ${ty.toFixed(3)}%);transform-origin:50% 50%;clip-path:inset(${t}% ${rr}% ${bo}% ${l}%);`;
+    return `object-fit:contain;transform:rotate(${r}deg) scaleX(${f}) scale(${S.toFixed(4)}) translate(${tx.toFixed(3)}%, ${ty.toFixed(3)}%);transform-origin:50% 50%;clip-path:inset(${t}% ${rr}% ${bo}% ${l}%);`;
   };
   const titleRef = (k) => liveTitle[k] || TITEL[k] || null;
   const bigOf = (rec) => {
@@ -297,7 +297,7 @@
     const rec = RECS.get(img.dataset.ik);
     if (!rec) return;
     img.removeAttribute("data-ik");
-    if (!img.closest("#d-gal")) img.style.cssText = bearbCss(liveTitleBearb[String(rec.k)]);   // Bearbeitung des Hauptbilds
+    if (!img.closest("#d-gal, .d-hero")) img.style.cssText = bearbCss(liveTitleBearb[String(rec.k)]);   // Bearbeitung nur für die Kachel, nicht im Steckbrief
     if (SA) {
       const u = bigOf(rec);
       if (u) {
@@ -1269,7 +1269,7 @@
     const ref = titleRef(s.k); if (!ref || !galItems.length) return;
     const i = galItems.findIndex((it) => it.g.ref === ref); if (i < 0) return;
     const it = galItems[i], im = document.querySelector(".d-hero .d-img img");
-    if (im) { im.removeAttribute("data-ik"); im.src = it.src; im.style.cssText = bearbCss(liveTitleBearb[String(s.k)]); }
+    if (im) { im.removeAttribute("data-ik"); im.src = it.src; im.style.cssText = ""; }
     const cr = document.querySelector(".d-hero .credit"); if (cr) { const o = ortOf(it.g.ref); cr.innerHTML = credit({ l: it.g.l, by: it.g.by, src: it.g.src, ref: it.g.ref }, false) + (o ? ` · <span class="fo">📍 ${esc(o)}</span>` : ""); }
     const tag = document.querySelector(".d-hero .front-tag"); if (tag) tag.textContent = it.g.a || "gewähltes Hauptbild";
     document.querySelectorAll("#d-gal .gthumb").forEach((b) => b.classList.toggle("is-title", +b.dataset.gi === i));
@@ -1314,8 +1314,8 @@
       </div>
       ${rng("r", "Drehen (Grad)", 0, 359, 1)}
       ${rng("z", "Zoom (unter 1 = verkleinern)", 0.3, 3, 0.05)}
-      ${rng("px", "Verschieben waagerecht", -50, 50, 1)}
-      ${rng("py", "Verschieben senkrecht", -50, 50, 1)}
+      ${rng("px", "Verschieben waagerecht", -100, 100, 1)}
+      ${rng("py", "Verschieben senkrecht", -100, 100, 1)}
       ${rng("t", "Oben abschneiden", 0, 45, 1)}
       ${rng("b", "Unten abschneiden", 0, 45, 1)}
       ${rng("l", "Links abschneiden", 0, 45, 1)}
@@ -1332,12 +1332,12 @@
       pane.querySelectorAll("input[data-key]").forEach((i) => { i.value = d[i.dataset.key]; });
       pane.querySelectorAll("[data-val]").forEach((o) => { o.textContent = d[o.dataset.val]; });
     };
-    const paint = () => { const css = bearbCss(d); img.style.cssText = css; prevImg.style.cssText = css; sync(); };
+    const paint = () => { prevImg.style.cssText = bearbCss(d); sync(); };   // Vorschau = so sieht die Kachel aus; das Steckbrief-Foto bleibt unverändert
     pane.addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-bact]"); if (!btn) return;
       const a = btn.dataset.bact;
-      if (a === "save") { saveBearb(s, ref, d); pane.remove(); img.style.cssText = bearbCss(liveTitleBearb[String(s.k)]); return; }
-      if (a === "cancel") { pane.remove(); img.style.cssText = bearbCss(liveTitleBearb[String(s.k)]); return; }
+      if (a === "save") { saveBearb(s, ref, d); pane.remove(); return; }
+      if (a === "cancel") { pane.remove(); return; }
       if (a === "rl") d.r = (d.r + 270) % 360;
       if (a === "rr") d.r = (d.r + 90) % 360;
       if (a === "fl") d.f = d.f ? 0 : 1;
@@ -1710,7 +1710,7 @@
       <div id="lightbox" class="lightbox zoomer" hidden></div>`);
     $("d-body").scrollTop = 0;
     $("d-body").dataset.k = s.k; s._title = null;
-    { const hero = $("d-body").querySelector(".d-hero"), hi = hero && hero.querySelector(".d-img img"); if (hi) hi.style.cssText = bearbCss(liveTitleBearb[String(s.k)]); if (hero && hi && !$("d-body").querySelector(".bearb-btn")) hero.insertAdjacentHTML("afterend", `<button type="button" class="bearb-btn">✂️ Hauptbild bearbeiten</button>`); }
+    { const hero = $("d-body").querySelector(".d-hero"), hi = hero && hero.querySelector(".d-img img"); if (hero && hi && !$("d-body").querySelector(".bearb-btn")) hero.insertAdjacentHTML("afterend", `<button type="button" class="bearb-btn">✂️ Hauptbild bearbeiten</button>`); }
     prefetchSpecies(s.k);
     loadOrte().then(() => { const o = s.p && ortOf(s.p.ref); const cr = document.querySelector(".d-hero .credit"); if (o && cr && $("d-body").dataset.k == s.k && !cr.querySelector(".fo")) cr.insertAdjacentHTML("beforeend", ` · <span class="fo">📍 ${esc(o)}</span>`); });
     loadHD(s.k).then((hd) => { const im = document.querySelector(".d-hero .d-img img"); if (hd && hd.f && im && $("d-body").dataset.k == s.k && !liveTitle[s.k] && !TITEL[s.k]) { im.removeAttribute("data-ik"); im.src = hdSrc(hd.f); } });   // ein gewähltes Hauptbild hat Vorrang
