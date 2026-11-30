@@ -220,6 +220,17 @@
     return [...parts, land].filter(Boolean).join(", ");
   }
   const liveTitle = {}, liveTitleU = {};             // gewähltes Hauptbild je Art (ref, Adresse)
+  const liveTitleBearb = {};                         // Bearbeitung des Hauptbilds je Art (drehen, spiegeln, zoomen, zuschneiden)
+  // CSS für die Bearbeitung: nur Anzeige, das Originalfoto bleibt unverändert
+  const bearbCss = (b) => {
+    if (!b) return "";
+    const r = b.r || 0, f = b.f ? -1 : 1, z = b.z || 1;
+    const t = b.t || 0, bo = b.b || 0, l = b.l || 0, rr = b.rr || 0;
+    if (!r && f === 1 && z === 1 && !t && !bo && !l && !rr) return "";
+    const S = z * Math.min(100 / (100 - l - rr), 100 / (100 - t - bo));          // Ausschnitt auf die Fläche vergrößern
+    const tx = -((l + (100 - rr)) / 2 - 50), ty = -((t + (100 - bo)) / 2 - 50);  // Ausschnitt in die Mitte schieben
+    return `transform:rotate(${r}deg) scaleX(${f}) scale(${S.toFixed(4)}) translate(${tx.toFixed(3)}%, ${ty.toFixed(3)}%);transform-origin:50% 50%;clip-path:inset(${t}% ${rr}% ${bo}% ${l}%);`;
+  };
   const titleRef = (k) => liveTitle[k] || TITEL[k] || null;
   const bigOf = (rec) => {
     if (!rec || !rec.k) return null;
@@ -238,6 +249,7 @@
   async function fill(img) {
     const rec = RECS.get(img.dataset.ik);
     img.removeAttribute("data-ik");
+    if (rec && !img.closest("#d-gal")) img.style.cssText = bearbCss(liveTitleBearb[String(rec.k)]);   // Bearbeitung des Hauptbilds
     if (SA) {
       const u = bigOf(rec);
       if (u) {
@@ -1021,8 +1033,8 @@
   function rebuildMoves() {
     liveMoves.length = 0;
     [...festFromFile, ...dbMoves, ...lokal].sort((a, b) => String(a.zeit).localeCompare(String(b.zeit))).forEach((m) => liveMoves.push(m));
-    Object.keys(liveTitle).forEach((k) => { if (!titleDb) { delete liveTitle[k]; delete liveTitleU[k]; } });
-    [...festFromFile, ...lokal].filter((m) => m.typ === "hauptbild").forEach((m) => { liveTitle[m.k] = m.ref; if (m.u) liveTitleU[m.k] = m.u; });
+    Object.keys(liveTitle).forEach((k) => { if (!titleDb) { delete liveTitle[k]; delete liveTitleU[k]; delete liveTitleBearb[k]; } });
+    [...festFromFile, ...lokal].filter((m) => m.typ === "hauptbild").forEach((m) => { liveTitle[m.k] = m.ref; if (m.u) liveTitleU[m.k] = m.u; if (m.bearb) liveTitleBearb[m.k] = m.bearb; else delete liveTitleBearb[m.k]; });
     Object.keys(liveTitle).forEach((k) => refreshCards(k));   // Karten in der Liste auf das gewählte Hauptbild umstellen
     refreshMoves();
     if (zoomRedraw) zoomRedraw();
@@ -1086,7 +1098,7 @@
   fetch("data/zuordnungen.json?t=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.json() : [])).then((list) => { festFromFile = Array.isArray(list) ? list : []; rebuildMoves(); }).catch(() => rebuildMoves());
   setTimeout(() => renderFloat(), 0);   // schwebender Knopf beim Start, falls Änderungen gespeichert sind
   const lokalText = () => `Bitte in data/zuordnungen.json übernehmen:\n` + JSON.stringify(lokal.map((m) => (m.typ === "hauptbild"
-    ? { t: "h", k: m.k, art: m.art, ref: m.ref, u: m.u || "" }
+    ? { t: "h", k: m.k, art: m.art, ref: m.ref, u: m.u || "", ...(m.bearb ? { b: m.bearb } : {}) }
     : m.typ === "falsch" ? { t: "f", u: m.u || m.ref, von: m.von_n, fo: m.fo || "" }
     : { t: "v", u: m.u || m.ref, von: m.von_n, nach: m.nach_n, fo: m.fo || "" })));
 
@@ -1197,7 +1209,7 @@
   })();
   function showHero(it) {
     const im = document.querySelector(".d-hero .d-img img");
-    if (im) { im.removeAttribute("data-ik"); im.src = it.src; }
+    if (im) { im.removeAttribute("data-ik"); im.src = it.src; im.style.cssText = ""; }   // andere Fotos ohne Bearbeitung
     const cr = document.querySelector(".d-hero .credit"); if (cr) { const o = ortOf(it.g.ref); cr.innerHTML = credit({ l: it.g.l, by: it.g.by, src: it.g.src, ref: it.g.ref }, false) + (o ? ` · <span class="fo">📍 ${esc(o)}</span>` : ""); }
     const tag = document.querySelector(".d-hero .front-tag"); if (tag) tag.textContent = it.g.a || "Foto";
   }
@@ -1214,7 +1226,7 @@
     const ref = titleRef(s.k); if (!ref || !galItems.length) return;
     const i = galItems.findIndex((it) => it.g.ref === ref); if (i < 0) return;
     const it = galItems[i], im = document.querySelector(".d-hero .d-img img");
-    if (im) { im.removeAttribute("data-ik"); im.src = it.src; }
+    if (im) { im.removeAttribute("data-ik"); im.src = it.src; im.style.cssText = bearbCss(liveTitleBearb[String(s.k)]); }
     const cr = document.querySelector(".d-hero .credit"); if (cr) { const o = ortOf(it.g.ref); cr.innerHTML = credit({ l: it.g.l, by: it.g.by, src: it.g.src, ref: it.g.ref }, false) + (o ? ` · <span class="fo">📍 ${esc(o)}</span>` : ""); }
     const tag = document.querySelector(".d-hero .front-tag"); if (tag) tag.textContent = it.g.a || "gewähltes Hauptbild";
     document.querySelectorAll("#d-gal .gthumb").forEach((b) => b.classList.toggle("is-title", +b.dataset.gi === i));
@@ -1223,7 +1235,7 @@
   // Kacheln einer Art neu befüllen (gewähltes Hauptbild)
   function refreshCards(k) {
     const s = BYKEY.get(String(k)); if (!s) return;
-    document.querySelectorAll(`[data-k="${CSS.escape(String(k))}"] .img img`).forEach((im) => { im.dataset.ik = s.k; RECS.set(String(s.k), s); fill(im); });
+    document.querySelectorAll(`[data-k="${CSS.escape(String(k))}"] .img img`).forEach((im) => { im.dataset.ik = s.k; RECS.set(String(s.k), s); im.style.cssText = bearbCss(liveTitleBearb[String(s.k)]); fill(im); });
   }
   async function titleSrcFor(rec) {
     const ref = titleRef(rec.k); if (!ref || SA) return null;
@@ -1232,6 +1244,65 @@
     const g = bundles.flatMap((b) => (gals[b] || {})[rec.k] || []).find((x) => x.ref === ref);
     return g ? "data:image/jpeg;base64," + g.d : null;
   }
+  // Bearbeitung des Hauptbilds: drehen, spiegeln, zoomen, Ausschnitt wählen (lokal, geht mit der E-Mail an Sören)
+  function saveBearb(s, ref, b) {
+    const u = liveTitleU[String(s.k)] || "";
+    lokal = lokal.filter((m) => !(m.typ === "hauptbild" && String(m.k) === String(s.k)));
+    lokal.push({ id: "lokal-" + Date.now(), typ: "hauptbild", k: String(s.k), art: s.n, ref, u, bearb: { r: b.r || 0, f: b.f ? 1 : 0, z: b.z || 1, t: b.t || 0, b: b.b || 0, l: b.l || 0, rr: b.rr || 0 }, zeit: new Date().toISOString() });
+    lokalSave(); rebuildMoves();
+  }
+  function openBearb(s) {
+    // Editor liegt außerhalb des Steckbrief-Fotos, damit Klicks dort nicht die Vollansicht öffnen
+    const btn = document.querySelector("#d-body .bearb-btn"), img = document.querySelector("#d-body .d-hero .d-img img");
+    if (!s || !img || !btn || document.querySelector("#d-body .bearb")) return;
+    const ref = titleRef(s.k) || (s.p && s.p.ref); if (!ref) return;
+    const saved = liveTitleBearb[String(s.k)] || {};
+    let d = { r: saved.r || 0, f: saved.f || 0, z: saved.z || 1, t: saved.t || 0, b: saved.b || 0, l: saved.l || 0, rr: saved.rr || 0 };
+    const pane = document.createElement("div");
+    pane.className = "bearb";
+    pane.innerHTML = `
+      <p class="bearb-hint">Änderungen sind nur auf dieser Seite sichtbar, bis du sie mit der E-Mail übernehmen lässt. Das Originalfoto bleibt unverändert.</p>
+      <div class="bearb-row">
+        <button type="button" data-bact="rl">↺ 90°</button>
+        <button type="button" data-bact="rr">↻ 90°</button>
+        <button type="button" data-bact="fl">⇆ Spiegeln</button>
+      </div>
+      <label class="bearb-s">Zoom <input type="range" min="1" max="3" step="0.05" data-bz value="${d.z}"></label>
+      <label class="bearb-s">Oben abschneiden <input type="range" min="0" max="45" step="1" data-bc="t" value="${d.t}"></label>
+      <label class="bearb-s">Unten abschneiden <input type="range" min="0" max="45" step="1" data-bc="b" value="${d.b}"></label>
+      <label class="bearb-s">Links abschneiden <input type="range" min="0" max="45" step="1" data-bc="l" value="${d.l}"></label>
+      <label class="bearb-s">Rechts abschneiden <input type="range" min="0" max="45" step="1" data-bc="rr" value="${d.rr}"></label>
+      <div class="bearb-row">
+        <button type="button" data-bact="save" class="bearb-ok">Speichern</button>
+        <button type="button" data-bact="reset">Zurücksetzen</button>
+        <button type="button" data-bact="cancel">Abbrechen</button>
+      </div>`;
+    btn.insertAdjacentElement("afterend", pane);
+    const paint = () => { img.style.cssText = bearbCss(d); };
+    pane.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-bact]"); if (!btn) return;
+      const a = btn.dataset.bact;
+      if (a === "save") { saveBearb(s, ref, d); pane.remove(); img.style.cssText = bearbCss(liveTitleBearb[String(s.k)]); return; }
+      if (a === "cancel") { pane.remove(); img.style.cssText = bearbCss(liveTitleBearb[String(s.k)]); return; }
+      if (a === "rl") d.r = (d.r + 270) % 360;
+      if (a === "rr") d.r = (d.r + 90) % 360;
+      if (a === "fl") d.f = d.f ? 0 : 1;
+      if (a === "reset") d = { r: 0, f: 0, z: 1, t: 0, b: 0, l: 0, rr: 0 };
+      if (a === "reset") pane.querySelectorAll("input[type=range]").forEach((i) => { i.value = i.min === "1" ? 1 : 0; });
+      paint();
+    });
+    pane.addEventListener("input", (e) => {
+      const i = e.target;
+      if (i.dataset.bc) d[i.dataset.bc] = +i.value;
+      if (i.hasAttribute("data-bz")) d.z = +i.value;
+      paint();
+    });
+    paint();
+  }
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".bearb-btn")) return;
+    const k = $("d-body").dataset.k; openBearb(BYKEY.get(String(k)));
+  });
   async function setTitle(s, i) {
     const it = galItems[i]; if (!it) return false;
     if (!titleDb) {
@@ -1587,6 +1658,7 @@
       <div id="lightbox" class="lightbox zoomer" hidden></div>`);
     $("d-body").scrollTop = 0;
     $("d-body").dataset.k = s.k; s._title = null;
+    { const hero = $("d-body").querySelector(".d-hero"), hi = hero && hero.querySelector(".d-img img"); if (hi) hi.style.cssText = bearbCss(liveTitleBearb[String(s.k)]); if (hero && hi && !$("d-body").querySelector(".bearb-btn")) hero.insertAdjacentHTML("afterend", `<button type="button" class="bearb-btn">✂️ Hauptbild bearbeiten</button>`); }
     prefetchSpecies(s.k);
     loadOrte().then(() => { const o = s.p && ortOf(s.p.ref); const cr = document.querySelector(".d-hero .credit"); if (o && cr && $("d-body").dataset.k == s.k && !cr.querySelector(".fo")) cr.insertAdjacentHTML("beforeend", ` · <span class="fo">📍 ${esc(o)}</span>`); });
     loadHD(s.k).then((hd) => { const im = document.querySelector(".d-hero .d-img img"); if (hd && hd.f && im && $("d-body").dataset.k == s.k && !liveTitle[s.k] && !TITEL[s.k]) { im.removeAttribute("data-ik"); im.src = hdSrc(hd.f); } });   // ein gewähltes Hauptbild hat Vorrang

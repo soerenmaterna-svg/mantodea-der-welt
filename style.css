@@ -1373,3 +1373,14 @@ tr.sammel td { background: #fff4d6; font-weight: 600; }
 .d-hero .hero-nav.links { left: 6px; }
 .d-hero .hero-nav.rechts { right: 6px; }
 .ph.ph-neu { cursor: pointer; }
+
+/* Hauptbild bearbeiten (Steckbrief) */
+.d-hero .d-img { overflow: hidden; }
+.bearb-btn { display: block; margin: 10px 16px 0; padding: 8px 14px; border-radius: 999px; border: 0; background: #2e7d32; color: #fff; font: inherit; cursor: pointer; }
+.bearb { margin: 0 16px 10px; padding: 12px; border-radius: 12px; background: var(--accent-soft, #f3f6f1); display: grid; gap: 10px; }
+.bearb-hint { margin: 0; font-size: .85em; opacity: .8; }
+.bearb-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.bearb-row button { padding: 6px 12px; border-radius: 999px; border: 1px solid #2e7d32; background: #fff; cursor: pointer; font: inherit; }
+.bearb-row .bearb-ok { background: #2e7d32; color: #fff; }
+.bearb-s { display: grid; gap: 2px; font-size: .9em; }
+.bearb-s input { width: 100%; }
