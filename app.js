@@ -1312,8 +1312,8 @@
     return g ? "data:image/jpeg;base64," + g.d : null;
   }
   // Bearbeitung des Hauptbilds: drehen, spiegeln, zoomen, Ausschnitt wählen (lokal, geht mit der E-Mail an Sören)
-  function saveBearb(s, ref, b) {
-    const u = liveTitleU[String(s.k)] || "";
+  function saveBearb(s, ref, b, usedUrl) {
+    const u = usedUrl || liveTitleU[String(s.k)] || "";   // das angezeigte Foto ist maßgeblich
     lokal = lokal.filter((m) => !(m.typ === "hauptbild" && String(m.k) === String(s.k)));
     lokal.push({ id: "lokal-" + Date.now(), typ: "hauptbild", k: String(s.k), art: s.n, ref, u, bearb: { v: 3, r: +b.r.toFixed(2), f: b.f ? 1 : 0, s: +b.s.toFixed(4), x: +b.x.toFixed(4), y: +b.y.toFixed(4) }, zeit: new Date().toISOString() });
     lokalSave(); rebuildMoves();
@@ -1321,8 +1321,13 @@
   function openBearb(s) {
     // Editor als eigener modaler Dialog; das Steckbrief-Foto bleibt unverändert
     const src = document.querySelector("#d-body .d-hero .d-img img");
-    if (!s || !src || document.querySelector("dialog.bearb-dialog[open]")) return;
-    const ref = titleRef(s.k) || (s.p && s.p.ref); if (!ref) return;
+    if (!s || document.querySelector("dialog.bearb-dialog[open]")) return;
+    // Bearbeitet wird das Bild, das im Steckbrief tatsächlich gezeigt wird (auch Abbildungen aus Fachliteratur o. Ä.)
+    const url = src ? (src.currentSrc || src.src || "") : "";
+    if (!url) { vglHinweis("Das Foto ist noch nicht geladen. Bitte kurz warten und dann erneut tippen."); return; }
+    const uf = typeof ufOf === "function" ? ufOf(s) : null;
+    const ref = titleRef(s.k) || (s.p && s.p.ref) || (uf && uf[0] && uf[0].ref) || url;
+    const usedUrl = /^https?:/.test(url) ? url : "";
     const F = 4 / 3;                                                                // PC-Kachel; das Handy-Quadrat hat dieselbe Breite
     const nat = src.naturalWidth && src.naturalHeight ? src.naturalWidth / src.naturalHeight : 4 / 3;
     const deckend = Math.max(1, nat / F);                                            // Startgröße: Foto deckt das PC-Fenster ab
@@ -1354,7 +1359,7 @@
     dlg.addEventListener("close", () => dlg.remove());   // auch bei Escape
     dlg.showModal();
     const stage = pane.querySelector(".bearb-stage"), win = pane.querySelector(".bearb-win"), wimg = win.querySelector("img");
-    wimg.src = src.src;
+    wimg.src = url;
     const sync = () => {
       pane.querySelectorAll("input[data-key]").forEach((i) => { i.value = d[i.dataset.key]; });
       pane.querySelectorAll("[data-val]").forEach((o) => { o.textContent = o.dataset.val === "s" ? d.s.toFixed(2) : Math.round(d.r) + "°"; });
@@ -1394,7 +1399,7 @@
     pane.addEventListener("click", (e) => {
       const b = e.target.closest("button[data-bact]"); if (!b) return;
       const a = b.dataset.bact;
-      if (a === "save") { saveBearb(s, ref, d); schliessen(); return; }
+      if (a === "save") { saveBearb(s, ref, d, usedUrl); schliessen(); return; }
       if (a === "cancel") { schliessen(); return; }
       if (a === "rl") d.r = (d.r + 270) % 360;
       if (a === "rr") d.r = (d.r + 90) % 360;
