@@ -1346,3 +1346,13 @@ tr.sammel td { background: #fff4d6; font-weight: 600; }
 .sgp-side:disabled { opacity: 0; cursor: default; }
 .sgp-side.links { left: 6px; }
 .sgp-side.rechts { right: 6px; }
+
+/* Schwebender Knopf: Änderungen, die noch nicht per E-Mail gesendet wurden */
+#lokal-float { position: fixed; top: 10px; right: 10px; z-index: 2000; }
+.lf-btn { background: #b8922c; color: #fff; border: 0; border-radius: 999px; padding: 6px 12px; font: 600 .8rem system-ui, sans-serif; box-shadow: 0 2px 8px rgba(0,0,0,.3); cursor: pointer; white-space: nowrap; }
+.lf-panel { position: absolute; right: 0; top: 40px; width: min(280px, 86vw); background: #fff; color: #1d2b1a; border-radius: 12px; padding: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.25); font-size: .88rem; line-height: 1.4; }
+.lf-panel[hidden] { display: none; }
+.lf-panel p { margin: 0 0 10px; }
+.lf-panel a, .lf-panel button { display: block; width: 100%; margin: 6px 0; font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid #b8922c; background: #fff; color: #5a3c00; text-align: center; text-decoration: none; cursor: pointer; }
+.lf-panel a.lokal-mail { background: #3f7d3a; border-color: #3f7d3a; color: #fff; }
+#lokal-float.in-detail { right: 64px; }

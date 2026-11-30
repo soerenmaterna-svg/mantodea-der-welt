@@ -603,7 +603,9 @@
     $("d-body").querySelectorAll("img[data-ik]").forEach(fill);
     const dlg = $("detail");
     if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute("open", "");
+    renderFloat();
   }
+  $("detail").addEventListener("close", () => renderFloat());
   // Zusatzdaten (Galerie, Literatur) werden erst beim Öffnen einer Art geladen
   const scripts = {};
   const loadScript = (src) => scripts[src] || (scripts[src] = new Promise((res, rej) => {
@@ -998,7 +1000,35 @@
     [...festFromFile, ...dbMoves, ...lokal].sort((a, b) => String(a.zeit).localeCompare(String(b.zeit))).forEach((m) => liveMoves.push(m));
     refreshMoves();
     if (zoomRedraw) zoomRedraw();
+    renderFloat();
   }
+  // Schwebender Knopf oben rechts: Anzahl der Änderungen und E-Mail senden, bis sie als gesendet markiert werden
+  const lokalMailHref = () => `mailto:${MAIL}?subject=${encodeURIComponent("Mantodea: Zuordnungen (" + lokal.length + ")")}&body=${encodeURIComponent(lokalText())}`;
+  function renderFloat() {
+    let el = document.getElementById("lokal-float");
+    if (!lokal.length || moveDb) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement("div"); el.id = "lokal-float"; }
+    // bei geöffnetem Steckbrief liegt der Knopf im Steckbrief, sonst auf der Seite
+    const dlg = document.getElementById("detail"), ziel = dlg && dlg.open ? dlg : document.body;
+    if (el.parentNode !== ziel) ziel.appendChild(el);
+    el.classList.toggle("in-detail", ziel === dlg);
+    const n = lokal.length;
+    el.innerHTML = `<button type="button" class="lf-btn" aria-expanded="false">✉ ${n} · E-Mail senden</button>
+      <div class="lf-panel" hidden>
+        <p><b>${n} ${n === 1 ? "Änderung ist" : "Änderungen sind"} noch nicht gesendet.</b><br>Erst nach dem Senden werden sie fest übernommen.</p>
+        <a class="lokal-mail" href="${lokalMailHref()}">E-Mail an ${MAIL} senden</a>
+        <button type="button" class="lf-copy">Text kopieren</button>
+        <button type="button" class="lf-erledigt">Als gesendet markieren</button>
+      </div>`;
+  }
+  document.addEventListener("click", async (e) => {
+    const el = document.getElementById("lokal-float"); if (!el) return;
+    const btn = e.target.closest(".lf-btn"), inside = e.target.closest("#lokal-float");
+    if (btn) { const p = el.querySelector(".lf-panel"); const open = p.hidden; p.hidden = !open; btn.setAttribute("aria-expanded", String(open)); return; }
+    if (!inside) { const p = el.querySelector(".lf-panel"); if (p && !p.hidden) { p.hidden = true; el.querySelector(".lf-btn").setAttribute("aria-expanded", "false"); } return; }
+    if (e.target.closest(".lf-copy")) { try { await navigator.clipboard.writeText(lokalText()); e.target.textContent = "✓ kopiert"; } catch (err) { window.prompt("Text zum Kopieren:", lokalText()); } }
+    if (e.target.closest(".lf-erledigt")) { if (confirm("Wurde die E-Mail gesendet? Dann werden die Änderungen aus diesem Browser entfernt.")) { lokal = []; lokalSave(); rebuildMoves(); } }
+  });
   // Übernommene Zuordnungen (von uns in data/zuordnungen.json eingetragen) für alle Besucher
   fetch("data/zuordnungen.json?t=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.json() : [])).then((list) => { festFromFile = Array.isArray(list) ? list : []; rebuildMoves(); }).catch(() => {});
   const lokalText = () => {
