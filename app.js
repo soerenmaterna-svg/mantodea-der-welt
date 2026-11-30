@@ -219,12 +219,13 @@
     parts = parts.slice(-2);
     return [...parts, land].filter(Boolean).join(", ");
   }
-  const liveTitle = {};
+  const liveTitle = {}, liveTitleU = {};             // gewähltes Hauptbild je Art (ref, Adresse)
   const titleRef = (k) => liveTitle[k] || TITEL[k] || null;
   const bigOf = (rec) => {
     if (!rec || !rec.k) return null;
     if (String(rec.k).startsWith("u")) return RM.u[rec.k] || null;
-    const r = RM[rec.k] || {}, t = TITEL[rec.k];
+    const r = RM[rec.k] || {}, t = liveTitle[rec.k] || TITEL[rec.k];
+    if (liveTitleU[rec.k]) return liveTitleU[rec.k];
     if (t) { const g = (r.g || []).find((x) => x[4] === t); if (g && g[0]) return g[0]; }
     return r.f || null;
   };
@@ -1009,6 +1010,8 @@
   function rebuildMoves() {
     liveMoves.length = 0;
     [...festFromFile, ...dbMoves, ...lokal].sort((a, b) => String(a.zeit).localeCompare(String(b.zeit))).forEach((m) => liveMoves.push(m));
+    Object.keys(liveTitle).forEach((k) => { if (!titleDb) { delete liveTitle[k]; delete liveTitleU[k]; } });
+    [...festFromFile, ...lokal].filter((m) => m.typ === "hauptbild").forEach((m) => { liveTitle[m.k] = m.ref; if (m.u) liveTitleU[m.k] = m.u; });
     refreshMoves();
     if (zoomRedraw) zoomRedraw();
     renderFloat();
@@ -1070,8 +1073,9 @@
   // Übernommene Zuordnungen (von uns in data/zuordnungen.json eingetragen) für alle Besucher
   fetch("data/zuordnungen.json?t=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.json() : [])).then((list) => { festFromFile = Array.isArray(list) ? list : []; rebuildMoves(); }).catch(() => rebuildMoves());
   setTimeout(() => renderFloat(), 0);   // schwebender Knopf beim Start, falls Änderungen gespeichert sind
-  const lokalText = () => `Bitte in data/zuordnungen.json übernehmen:\n` + JSON.stringify(lokal.map((m) => (m.typ === "falsch"
-    ? { t: "f", u: m.u || m.ref, von: m.von_n, fo: m.fo || "" }
+  const lokalText = () => `Bitte in data/zuordnungen.json übernehmen:\n` + JSON.stringify(lokal.map((m) => (m.typ === "hauptbild"
+    ? { t: "h", k: m.k, art: m.art, ref: m.ref, u: m.u || "" }
+    : m.typ === "falsch" ? { t: "f", u: m.u || m.ref, von: m.von_n, fo: m.fo || "" }
     : { t: "v", u: m.u || m.ref, von: m.von_n, nach: m.nach_n, fo: m.fo || "" })));
 
   const lokalBanner = () => `<div class="lokal-warn" role="status"><b>Achtung: Diese Änderungen sind noch nicht gespeichert.</b>
@@ -1202,7 +1206,13 @@
     return g ? "data:image/jpeg;base64," + g.d : null;
   }
   async function setTitle(s, i) {
-    const it = galItems[i]; if (!it || !titleDb) return;
+    const it = galItems[i]; if (!it) return false;
+    if (!titleDb) {
+      // GitHub-Fassung: Hauptbild zuerst im Browser, wird mit der E-Mail übernommen
+      lokal = lokal.filter((m) => !(m.typ === "hauptbild" && String(m.k) === String(s.k)));
+      lokal.push({ id: "lokal-" + Date.now(), typ: "hauptbild", k: String(s.k), art: s.n, ref: it.g.ref, u: it.src && /^https?:/.test(it.src) ? it.src : (it.g.u || ""), zeit: new Date().toISOString() });
+      lokalSave(); rebuildMoves(); refreshCards(s.k); return true;
+    }
     liveTitle[s.k] = it.g.ref; applyTitle(s); refreshCards(s.k);
     try { await titleDb.collection("titelbilder").add({ art_key: String(s.k), art: s.n, ref: it.g.ref, zeit: new Date().toISOString() }); }
     catch (e) { return false; }
@@ -1274,7 +1284,7 @@
       <div class="ztitle"><i>${esc(s.n)}</i>${s.de ? `<span>${esc(s.de)}</span>` : ""}</div>
       <div class="zstage"><a class="zlink" target="_blank" rel="noopener"><img alt="${esc(s.n)}" draggable="false"></a></div>
       ${list.length > 1 ? `<button type="button" class="znav prev" aria-label="Vorheriges Foto">‹</button><button type="button" class="znav next" aria-label="Nächstes Foto">›</button>` : ""}
-      <div class="ztools"><button type="button" data-zz="out" aria-label="Verkleinern">－</button><button type="button" data-zz="reset" aria-label="Zurücksetzen">1:1</button><button type="button" data-zz="in" aria-label="Vergrößern">＋</button><span class="zcount"></span>${titleWritable ? `<button type="button" class="zset" hidden>🖼️ Als Hauptbild verwenden</button>` : ""}</div>
+      <div class="ztools"><button type="button" data-zz="out" aria-label="Verkleinern">－</button><button type="button" data-zz="reset" aria-label="Zurücksetzen">1:1</button><button type="button" data-zz="in" aria-label="Vergrößern">＋</button><span class="zcount"></span><button type="button" class="zset" hidden>🖼️ Als Hauptbild verwenden</button></div>
       <div class="zmv" hidden><button type="button" data-zm="falsch">⚠️ Art falsch</button><button type="button" data-zm="anders">➡️ Andere Art zuordnen</button><button type="button" data-zm="undo" hidden>↩ Änderung rückgängig machen</button></div>
       <p class="zhint">Foto antippen: Original in voller Auflösung öffnen · zwei Finger oder ＋/－: zoomen</p>
       <p class="zcap"></p>`;
