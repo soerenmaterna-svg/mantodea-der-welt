@@ -104,10 +104,10 @@
   "t": "h",
   "k": "sg-Acontista",
   "art": "Acontista unident.",
-  "ref": "https://www.inaturalist.org/observations/70495872",
-  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/114617462/large.jpeg",
-  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/114617462/large.jpeg",
-  "zeit": "2026-11-30T09:22:41.611Z",
+  "ref": "https://www.inaturalist.org/observations/73675046",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/120308109/large.jpeg",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/120308109/large.jpeg",
+  "zeit": "2026-11-30T17:21:12.000Z",
   "typ": "hauptbild"
  },
  {
@@ -197,5 +197,185 @@
   "typ": "hauptbild",
   "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/756213918/large.jpg",
   "zeit": "2026-11-30T09:50:33.919Z"
+ },
+ {
+  "t": "h",
+  "k": "c64G8W",
+  "art": "Acanthops erosa",
+  "ref": "https://www.inaturalist.org/photos/52881788",
+  "u": "",
+  "typ": "hauptbild",
+  "foto": "",
+  "zeit": "2026-11-30T17:21:12.000Z",
+  "bearb": {
+   "v": 2,
+   "r": 0,
+   "f": 0,
+   "s": 1.6389,
+   "x": -0.0721,
+   "y": -0.0809
+  }
+ },
+ {
+  "t": "h",
+  "k": "c8ZK9",
+  "art": "Acanthops elegans",
+  "ref": "https://www.inaturalist.org/observations/200675176",
+  "u": "",
+  "typ": "hauptbild",
+  "foto": "",
+  "zeit": "2026-11-30T17:21:12.000Z",
+  "bearb": {
+   "v": 2,
+   "r": 90,
+   "f": 0,
+   "s": 0.8,
+   "x": -0.0246,
+   "y": -0.0303
+  }
+ },
+ {
+  "t": "h",
+  "k": "c9H8L",
+  "art": "Acontista amoenula",
+  "ref": "https://www.inaturalist.org/photos/621202906",
+  "u": "",
+  "typ": "hauptbild",
+  "foto": "",
+  "zeit": "2026-11-30T17:21:12.000Z",
+  "bearb": {
+   "v": 2,
+   "r": 90,
+   "f": 0,
+   "s": 1.0263,
+   "x": -0.1536,
+   "y": -0.0025
+  }
+ },
+ {
+  "t": "h",
+  "k": "c9N2J",
+  "art": "Acromantis hesione",
+  "ref": "https://www.inaturalist.org/photos/5390575",
+  "u": "",
+  "typ": "hauptbild",
+  "foto": "",
+  "zeit": "2026-11-30T17:21:12.000Z",
+  "bearb": {
+   "v": 2,
+   "r": 0,
+   "f": 0,
+   "s": 1.4867,
+   "x": 0.0839,
+   "y": 0.2381
+  }
+ },
+ {
+  "t": "h",
+  "k": "c9N2K",
+  "art": "Acromantis indica",
+  "ref": "https://www.inaturalist.org/photos/451492263",
+  "u": "",
+  "typ": "hauptbild",
+  "foto": "",
+  "zeit": "2026-11-30T17:21:12.000Z",
+  "bearb": {
+   "v": 2,
+   "r": 31,
+   "f": 0,
+   "s": 1.2637,
+   "x": 0.1515,
+   "y": 0.0541
+  }
+ },
+ {
+  "t": "h",
+  "k": "i1603080",
+  "art": "Acromantis lobofemorata",
+  "ref": "https://www.inaturalist.org/observations/129376006",
+  "u": "",
+  "typ": "hauptbild",
+  "foto": "",
+  "zeit": "2026-11-30T17:21:12.000Z",
+  "bearb": {
+   "v": 2,
+   "r": 54,
+   "f": 0,
+   "s": 1.3225,
+   "x": -0.0325,
+   "y": -0.1046
+  }
+ },
+ {
+  "t": "h",
+  "k": "c9N2M",
+  "art": "Acromantis japonica",
+  "ref": "https://www.inaturalist.org/observations/336454447",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/611410901/large.jpg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/611410901/large.jpg",
+  "zeit": "2026-11-30T17:21:12.000Z",
+  "bearb": {
+   "v": 2,
+   "r": 0,
+   "f": 0,
+   "s": 2.0114,
+   "x": -0.0487,
+   "y": -0.0325
+  }
+ },
+ {
+  "t": "h",
+  "k": "i1610101",
+  "art": "Acromantis magna",
+  "ref": "https://www.inaturalist.org/observations/223303183",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/395648145/large.jpeg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/395648145/large.jpeg",
+  "zeit": "2026-11-30T17:21:12.000Z",
+  "bearb": {
+   "v": 2,
+   "r": 0,
+   "f": 0,
+   "s": 1.6717,
+   "x": -0.1732,
+   "y": 0.0649
+  }
+ },
+ {
+  "t": "h",
+  "k": "i1610483",
+  "art": "Acromantis melanoptera",
+  "ref": "https://www.inaturalist.org/observations/309206941",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/557947015/large.jpg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/557947015/large.jpg",
+  "zeit": "2026-11-30T17:21:12.000Z",
+  "bearb": {
+   "v": 2,
+   "r": 334,
+   "f": 0,
+   "s": 1.2599,
+   "x": 0.0054,
+   "y": -0.0216
+  }
+ },
+ {
+  "t": "h",
+  "k": "i1610484",
+  "art": "Acromantis nujiangensis",
+  "ref": "https://www.inaturalist.org/observations/316244403",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/571353483/large.jpg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/571353483/large.jpg",
+  "zeit": "2026-11-30T17:21:12.000Z",
+  "bearb": {
+   "v": 2,
+   "r": 0,
+   "f": 0,
+   "s": 1.264,
+   "x": 0.0866,
+   "y": -0.0541
+  }
  }
 ]
