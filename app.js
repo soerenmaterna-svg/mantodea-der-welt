@@ -1302,6 +1302,15 @@
       else openMovePicker(s, g);
     });
     const stage = lb.querySelector(".zstage"), img = stage.querySelector("img");
+    // Wischen links/rechts zwischen den Fotos (nur, wenn das Bild nicht vergrößert ist)
+    let swX = null, swY = null;
+    stage.addEventListener("touchstart", (e) => { if (e.touches.length !== 1) { swX = null; return; } swX = e.touches[0].clientX; swY = e.touches[0].clientY; }, { passive: true });
+    stage.addEventListener("touchend", (e) => {
+      if (swX === null || z.k > 1.01 || list.length < 2) { swX = null; return; }
+      const dx = e.changedTouches[0].clientX - swX, dy = e.changedTouches[0].clientY - swY; swX = null;
+      if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      show(idx + (dx < 0 ? 1 : -1));
+    }, { passive: true });
     const z = { k: 1, x: 0, y: 0 };
     const apply = () => { img.style.transform = `translate(${z.x}px, ${z.y}px) scale(${z.k})`; stage.classList.toggle("zoomed", z.k > 1.01); };
     const clampZ = () => {
