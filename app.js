@@ -1271,7 +1271,7 @@
         <button type="button" data-bact="fl">⇆ Spiegeln</button>
       </div>
       ${rng("r", "Drehen (Grad)", 0, 359, 1)}
-      ${rng("z", "Zoom", 1, 3, 0.05)}
+      ${rng("z", "Zoom (unter 1 = verkleinern)", 0.3, 3, 0.05)}
       ${rng("px", "Verschieben waagerecht", -50, 50, 1)}
       ${rng("py", "Verschieben senkrecht", -50, 50, 1)}
       ${rng("t", "Oben abschneiden", 0, 45, 1)}
