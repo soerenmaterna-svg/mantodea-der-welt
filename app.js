@@ -242,14 +242,18 @@
       const u = bigOf(rec);
       if (u) {
         // Reihenfolge: mittlere Größe -> große Größe -> gespeichertes kleines Foto
-        const tries = [smallUrl(u), u];
+        // alle Größen und Dateiendungen (.jpg/.jpeg/.png) probieren, danach einmal erneut nach kurzer Pause
+        const alt = (x) => { const m = x && x.match(/^(.*\/photos\/\d+\/(?:medium|large)\.)(jpe?g|png)$/i); return m ? ["jpg", "jpeg", "png"].filter((e) => e !== m[2].toLowerCase()).map((e) => m[1] + e) : []; };
+        const kandidaten = [...new Set([smallUrl(u), u, ...alt(smallUrl(u)), ...alt(u)])];
+        const tries = kandidaten.slice(1); let wiederholt = false;
         img.onerror = async () => {
           const next = tries.shift();
           if (next) { img.src = next; return; }
+          if (!wiederholt) { wiederholt = true; tries.push(...kandidaten); setTimeout(() => { img.src = tries.shift(); }, 1500); return; }
           img.onerror = null;
           try { await loadChunk(rec.p.b); img.src = "data:image/jpeg;base64," + chunks[rec.p.b][rec.k]; } catch (e) { img.replaceWith(Object.assign(document.createElement("div"), { className: "ph", textContent: "Foto konnte nicht geladen werden" })); }
         };
-        img.src = tries.shift(); return;
+        img.src = kandidaten[0]; return;
       }
     }
     try {
