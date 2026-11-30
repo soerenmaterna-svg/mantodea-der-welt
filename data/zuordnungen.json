@@ -46,38 +46,53 @@
   "k": "c9H8T",
   "art": "Acontista concinna",
   "ref": "https://www.inaturalist.org/observations/200583214",
-  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/353922496/large.jpeg",
-  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/353922496/large.jpeg",
-  "zeit": "2026-11-30T09:22:41.611Z",
-  "typ": "hauptbild"
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/353922496/medium.jpeg",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/353922496/medium.jpeg",
+  "zeit": "2026-11-30T19:26:12.000Z",
+  "typ": "hauptbild",
+  "bearb": {
+   "v": 3,
+   "r": 85,
+   "f": 0,
+   "s": 1.2927,
+   "x": 0,
+   "y": 0
+  }
  },
  {
   "t": "h",
   "k": "c64MSW",
   "art": "Acontista cordillerae",
   "ref": "https://www.inaturalist.org/observations/57271726",
-  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/91335264/large.jpeg",
-  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/91335264/large.jpeg",
-  "zeit": "2026-11-30T09:22:41.611Z",
-  "typ": "hauptbild"
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/91335264/medium.jpeg",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/91335264/medium.jpeg",
+  "zeit": "2026-11-30T19:26:12.000Z",
+  "typ": "hauptbild",
+  "bearb": {
+   "v": 3,
+   "r": 304,
+   "f": 0,
+   "s": 2.3131,
+   "x": 0.1245,
+   "y": 0.0406
+  }
  },
  {
   "t": "h",
   "k": "c9H8Z",
   "art": "Acontista fraterna",
   "ref": "https://www.inaturalist.org/observations/22251260",
-  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/34456081/large.jpeg",
-  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/34456081/large.jpeg",
-  "zeit": "2026-11-30T16:52:52.000Z",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/34456081/medium.jpeg",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/34456081/medium.jpeg",
+  "zeit": "2026-11-30T19:26:12.000Z",
   "typ": "hauptbild",
   "bearb": {
+   "v": 3,
    "r": 270,
    "f": 0,
-   "z": 1.4,
-   "t": 13,
-   "b": 0,
-   "l": 0,
-   "rr": 0
+   "s": 0.81,
+   "x": -0.0676,
+   "y": 0.0054
   }
  },
  {
@@ -476,6 +491,60 @@
    "s": 2.1124,
    "x": -0.1867,
    "y": -0.0758
+  }
+ },
+ {
+  "t": "h",
+  "k": "c9H8V",
+  "art": "Acontista cubana",
+  "ref": "https://zenodo.org/records/12716997",
+  "u": "https://zenodo.org/records/12716997/files/figure.png",
+  "typ": "hauptbild",
+  "foto": "https://zenodo.org/records/12716997/files/figure.png",
+  "zeit": "2026-11-30T19:26:12.000Z",
+  "bearb": {
+   "v": 3,
+   "r": 0,
+   "f": 0,
+   "s": 1.1241,
+   "x": -0.0568,
+   "y": -0.2408
+  }
+ },
+ {
+  "t": "h",
+  "k": "c9H8Y",
+  "art": "Acontista festae",
+  "ref": "https://www.inaturalist.org/photos/474349587",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/474349587/medium.jpg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/474349587/medium.jpg",
+  "zeit": "2026-11-30T19:26:12.000Z",
+  "bearb": {
+   "v": 3,
+   "r": 343,
+   "f": 0,
+   "s": 2.3131,
+   "x": 0.0054,
+   "y": 0.0271
+  }
+ },
+ {
+  "t": "h",
+  "k": "c9H95",
+  "art": "Acontista maroniensis",
+  "ref": "https://www.flickr.com/photos/75374522@N06/27933191292",
+  "u": "",
+  "typ": "hauptbild",
+  "foto": "",
+  "zeit": "2026-11-30T19:26:12.000Z",
+  "bearb": {
+   "v": 3,
+   "r": 0,
+   "f": 0,
+   "s": 1.3219,
+   "x": 0.0649,
+   "y": -0.0162
   }
  }
 ]
