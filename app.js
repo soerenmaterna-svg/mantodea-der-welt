@@ -612,6 +612,7 @@
   // ---------- Detailansicht
   function openDialog(html) {
     $("d-body").innerHTML = html;
+    { const dimg = $("d-body").querySelector(".d-hero .d-img"); if (dimg && !dimg.querySelector(".hero-nav")) dimg.insertAdjacentHTML("beforeend", `<button type="button" class="hero-nav links" aria-label="Vorherige Art">‹</button><button type="button" class="hero-nav rechts" aria-label="Nächste Art">›</button>`); }
     $("d-body").querySelectorAll("img[data-ik]").forEach(fill);
     const dlg = $("detail");
     if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute("open", "");
@@ -990,7 +991,7 @@
 
     box.onclick = (e) => { const b = e.target.closest(".gthumb"); if (b) openZoom(s, +b.dataset.gi + 1); };
     if (!moveDb && lokal.length) box.insertAdjacentHTML("afterbegin", lokalBanner());
-    { const dimg = document.querySelector(".d-hero .d-img"); if (dimg && galItems.length > 1 && !dimg.querySelector(".hero-nav")) dimg.insertAdjacentHTML("beforeend", `<button type="button" class="hero-nav links" aria-label="Vorheriges Foto">‹</button><button type="button" class="hero-nav rechts" aria-label="Nächstes Foto">›</button>`); }
+
     applyTitle(s);
   }
   // ---------- Fotos einer anderen Art zuordnen oder als „Art falsch“ markieren (Datenbank "fotozuordnungen", nur Mitwirkende)
@@ -1191,11 +1192,13 @@
     const tag = document.querySelector(".d-hero .front-tag"); if (tag) tag.textContent = it.g.a || "Foto";
   }
   // Im Steckbrief durch die Fotos der Art blättern (Pfeile oder Wischen)
-  function heroStep(s, dir) {
-    if (!galItems || galItems.length < 2) return;
-    const n = galItems.length, start = s._heroIdx != null ? s._heroIdx : Math.max(0, galItems.findIndex((it) => it.g.ref === titleRef(s.k)));
-    s._heroIdx = (start + dir + n) % n;
-    showHero(galItems[s._heroIdx]);
+  // Pfeile am Steckbrief-Foto: zur vorherigen bzw. nächsten Art der Liste
+  function artStep(dir) {
+    const k = String($("d-body").dataset.k);
+    const liste = current && current.length ? current : DATA;
+    let i = liste.findIndex((x) => String(x.k) === k); if (i < 0) i = 0;
+    const j = (i + dir + liste.length) % liste.length;
+    detail(liste[j].k);
   }
   function applyTitle(s) {
     const ref = titleRef(s.k); if (!ref || !galItems.length) return;
@@ -1393,7 +1396,7 @@
   document.addEventListener("click", (e) => {
     const b = e.target.closest(".hero-nav"); if (!b) return;
     e.preventDefault(); e.stopPropagation();
-    const s = BYKEY.get(String($("d-body").dataset.k)); if (s) heroStep(s, b.classList.contains("links") ? -1 : 1);
+    artStep(b.classList.contains("links") ? -1 : 1);
   }, true);
   // Wischen links/rechts im Steckbrief-Foto
   let hwX = null, hwY = null;
@@ -1402,7 +1405,7 @@
     if (hwX === null || !e.target.closest(".d-hero")) { hwX = null; return; }
     const dx = e.changedTouches[0].clientX - hwX, dy = e.changedTouches[0].clientY - hwY; hwX = null;
     if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-    const s = BYKEY.get(String($("d-body").dataset.k)); if (s) heroStep(s, dx < 0 ? 1 : -1);
+    artStep(dx < 0 ? 1 : -1);
   }, { passive: true });
   document.addEventListener("keydown", (e) => {
     const lb = $("lightbox"); if (!lb || lb.hidden) return;
