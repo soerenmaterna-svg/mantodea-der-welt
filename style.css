@@ -1356,3 +1356,6 @@ tr.sammel td { background: #fff4d6; font-weight: 600; }
 .lf-panel a, .lf-panel button { display: block; width: 100%; margin: 6px 0; font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid #b8922c; background: #fff; color: #5a3c00; text-align: center; text-decoration: none; cursor: pointer; }
 .lf-panel a.lokal-mail { background: #3f7d3a; border-color: #3f7d3a; color: #fff; }
 #lokal-float.in-detail { right: 64px; }
+#lokal-float.links .lf-panel { right: auto; left: 0; }
+#lokal-float { cursor: grab; touch-action: none; user-select: none; }
+#lokal-float .lf-panel { cursor: default; }

@@ -1004,10 +1004,31 @@
   }
   // Schwebender Knopf oben rechts: Anzahl der Änderungen und E-Mail senden, bis sie als gesendet markiert werden
   const lokalMailHref = () => `mailto:${MAIL}?subject=${encodeURIComponent("Mantodea: Zuordnungen (" + lokal.length + ")")}&body=${encodeURIComponent(lokalText())}`;
+  // Knopf von Hand verschieben; Position wird gemerkt
+  function lfDrag(el) {
+    try { const p = JSON.parse(localStorage.getItem("mantodea-lf-pos") || "null"); if (p) { el.style.left = Math.min(p.x, innerWidth - 60) + "px"; el.style.top = Math.min(p.y, innerHeight - 40) + "px"; el.style.right = "auto"; } } catch (e) { /* egal */ }
+    el.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".lf-panel") || e.button > 0) return;
+      const r = el.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top, x0 = e.clientX, y0 = e.clientY;
+      let moved = false;
+      const move = (ev) => {
+        if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return;
+        moved = true;
+        el.style.left = Math.min(Math.max(0, ev.clientX - dx), innerWidth - r.width) + "px";
+        el.style.top = Math.min(Math.max(0, ev.clientY - dy), innerHeight - r.height) + "px";
+        el.style.right = "auto";
+      };
+      const up = () => {
+        window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up);
+        if (moved) { el.dataset.moved = "1"; const q = el.getBoundingClientRect(); try { localStorage.setItem("mantodea-lf-pos", JSON.stringify({ x: Math.round(q.left), y: Math.round(q.top) })); } catch (err) { /* egal */ } }
+      };
+      window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
+    });
+  }
   function renderFloat() {
     let el = document.getElementById("lokal-float");
     if (!lokal.length || moveDb) { if (el) el.remove(); return; }
-    if (!el) { el = document.createElement("div"); el.id = "lokal-float"; }
+    if (!el) { el = document.createElement("div"); el.id = "lokal-float"; lfDrag(el); }
     // bei geöffnetem Steckbrief liegt der Knopf im Steckbrief, sonst auf der Seite
     const dlg = document.getElementById("detail"), ziel = dlg && dlg.open ? dlg : document.body;
     if (el.parentNode !== ziel) ziel.appendChild(el);
@@ -1024,20 +1045,23 @@
   document.addEventListener("click", async (e) => {
     const el = document.getElementById("lokal-float"); if (!el) return;
     const btn = e.target.closest(".lf-btn"), inside = e.target.closest("#lokal-float");
-    if (btn) { const p = el.querySelector(".lf-panel"); const open = p.hidden; p.hidden = !open; btn.setAttribute("aria-expanded", String(open)); return; }
+    if (btn) {
+      if (el.dataset.moved === "1") { el.dataset.moved = ""; return; }     // nach dem Verschieben kein Öffnen
+      const p = el.querySelector(".lf-panel"), open = p.hidden;
+      el.classList.toggle("links", el.getBoundingClientRect().left < innerWidth / 2);  // Fenster auf der Knopf-Seite öffnen
+      p.hidden = !open; btn.setAttribute("aria-expanded", String(open)); return;
+    }
     if (!inside) { const p = el.querySelector(".lf-panel"); if (p && !p.hidden) { p.hidden = true; el.querySelector(".lf-btn").setAttribute("aria-expanded", "false"); } return; }
     if (e.target.closest(".lf-copy")) { try { await navigator.clipboard.writeText(lokalText()); e.target.textContent = "✓ kopiert"; } catch (err) { window.prompt("Text zum Kopieren:", lokalText()); } }
     if (e.target.closest(".lf-erledigt")) { if (confirm("Wurde die E-Mail gesendet? Dann werden die Änderungen aus diesem Browser entfernt.")) { lokal = []; lokalSave(); rebuildMoves(); } }
   });
   // Übernommene Zuordnungen (von uns in data/zuordnungen.json eingetragen) für alle Besucher
   fetch("data/zuordnungen.json?t=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.json() : [])).then((list) => { festFromFile = Array.isArray(list) ? list : []; rebuildMoves(); }).catch(() => {});
-  const lokalText = () => {
-    const zeilen = lokal.map((m, i) => (m.typ === "falsch"
-      ? `${i + 1}. Art falsch: Foto aus „${m.von_n}“ (${m.u || m.ref})${m.fo ? ` · Fundort: ${m.fo}` : ""}`
-      : `${i + 1}. Foto aus „${m.von_n}“ in „${m.nach_n}“ verschieben (${m.u || m.ref})${m.fo ? ` · Fundort: ${m.fo}` : ""}${m.cc ? ` · Land: ${m.cc}` : ""}`));
-    const daten = lokal.map(({ id, ...rest }) => rest);
-    return `Bitte übernimm diese Zuordnungen in die Seite Mantodea der Welt (Datei data/zuordnungen.json). Jede Zeile ist eine Änderung, die jemand im Browser gemacht hat.\n\n${zeilen.join("\n")}\n\nDaten zum Einfügen:\n${JSON.stringify(daten, null, 1)}`;
-  };
+  setTimeout(() => renderFloat(), 0);   // schwebender Knopf beim Start, falls Änderungen gespeichert sind
+  const lokalText = () => `Bitte in data/zuordnungen.json übernehmen:\n` + JSON.stringify(lokal.map((m) => (m.typ === "falsch"
+    ? { t: "f", u: m.u || m.ref, von: m.von_n, fo: m.fo || "" }
+    : { t: "v", u: m.u || m.ref, von: m.von_n, nach: m.nach_n, fo: m.fo || "" })));
+
   const lokalBanner = () => `<div class="lokal-warn" role="status"><b>Achtung: Diese Änderungen sind noch nicht gespeichert.</b>
     Sie gelten nur in diesem Browser. Fest übernommen werden sie erst, wenn du sie kopierst und per E-Mail an ${MAIL} schickst.
     <span class="lokal-n">${lokal.length} ${lokal.length === 1 ? "Änderung" : "Änderungen"}</span>
