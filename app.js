@@ -1074,6 +1074,12 @@
   const LOKAL_KEY = "mantodea-zuordnungen-lokal", MAIL = "soerenmaterna@gmx.de";
   const lokalLoad = () => { try { const v = JSON.parse(localStorage.getItem(LOKAL_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
   const lokalSave = () => { try { localStorage.setItem(LOKAL_KEY, JSON.stringify(lokal)); } catch (e) { /* Speicher voll: egal */ } };
+  // Verlauf: alte Stände der Änderungsliste, bevor sie als gelesen/gelöscht entfernt werden (max. 20, neueste zuerst)
+  const VERLAUF_KEY = "mantodea-lokal-verlauf";
+  const verlaufLoad = () => { try { const v = JSON.parse(localStorage.getItem(VERLAUF_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+  let verlauf = verlaufLoad();
+  const verlaufSave = () => { try { localStorage.setItem(VERLAUF_KEY, JSON.stringify(verlauf.slice(0, 20))); } catch (e) { /* egal */ } };
+  const verlaufMerken = () => { if (!lokal.length) return; verlauf.unshift({ zeit: new Date().toISOString(), eintraege: lokal.slice() }); verlauf = verlauf.slice(0, 20); verlaufSave(); };
   let lokal = lokalLoad(), festFromFile = [], dbMoves = [];
   let zoomRedraw = null;                             // zeichnet die geöffnete Vergrößerung neu
   function rebuildMoves() {
@@ -1119,12 +1125,22 @@
     if (el.parentNode !== ziel) ziel.appendChild(el);
     el.classList.toggle("in-detail", ziel === dlg);
     const n = lokal.length;
-    el.innerHTML = `<button type="button" class="lf-btn" aria-expanded="false">✉ ${n} · E-Mail senden</button>
-      <div class="lf-panel" hidden>
+    const offen = !!el.querySelector(".lf-panel") && !el.querySelector(".lf-panel").hidden;   // Zustand beim Neuzeichnen behalten
+    const vOffen = !!el.querySelector(".lf-verlauf") && !el.querySelector(".lf-verlauf").hidden;
+    const zeit = (z) => new Date(z).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" });
+    const liste = verlauf.length ? verlauf.map((v, i) => `<div class="lf-vitem"><span>${zeit(v.zeit)} · ${v.eintraege.length} ${v.eintraege.length === 1 ? "Änderung" : "Änderungen"}</span>
+          <span class="lf-vknoepfe"><button type="button" data-vrest="${i}">Wiederherstellen</button><button type="button" data-vdel="${i}">Löschen</button></span></div>`).join("") : `<p class="muted">Noch kein Verlauf.</p>`;
+    el.innerHTML = `<button type="button" class="lf-btn" aria-expanded="${offen}">✉ ${n} · E-Mail senden</button>
+      <div class="lf-panel" ${offen ? "" : "hidden"}>
+        <div class="lf-kopf">
+          <button type="button" class="lf-hist" title="Verlauf der alten Änderungen" aria-label="Verlauf">🕘</button>
+          <button type="button" class="lf-zu" title="Schließen" aria-label="Schließen">✕</button>
+        </div>
         <p><b>${n} ${n === 1 ? "Änderung ist" : "Änderungen sind"} noch nicht gesendet.</b><br>Erst nach dem Senden werden sie fest übernommen.</p>
         <a class="lokal-mail" href="${lokalMailHref()}">E-Mail an ${MAIL} senden</a>
         <button type="button" class="lf-copy">Text kopieren</button>
-        <button type="button" class="lf-erledigt">Als gesendet markieren</button>
+        <div class="lf-verlauf" ${vOffen ? "" : "hidden"}><p><b>Verlauf</b> (bis zu 20 alte Stände)</p>${liste}</div>
+        <button type="button" class="lf-erledigt">als gelesen markieren / löschen</button>
       </div>`;
   }
   document.addEventListener("click", async (e) => {
@@ -1138,7 +1154,12 @@
     }
     if (!inside) { const p = el.querySelector(".lf-panel"); if (p && !p.hidden) { p.hidden = true; el.querySelector(".lf-btn").setAttribute("aria-expanded", "false"); } return; }
     if (e.target.closest(".lf-copy")) { try { await navigator.clipboard.writeText(lokalText()); e.target.textContent = "✓ kopiert"; } catch (err) { window.prompt("Text zum Kopieren:", lokalText()); } }
-    if (e.target.closest(".lf-erledigt")) { if (confirm("Wurde die E-Mail gesendet? Dann werden die Änderungen aus diesem Browser entfernt.")) { lokal = []; lokalSave(); rebuildMoves(); } }
+    if (e.target.closest(".lf-zu")) { const p = el.querySelector(".lf-panel"); p.hidden = true; el.querySelector(".lf-btn").setAttribute("aria-expanded", "false"); return; }
+    if (e.target.closest(".lf-hist")) { const v = el.querySelector(".lf-verlauf"); v.hidden = !v.hidden; return; }
+    const vr = e.target.closest("[data-vrest]"), vd = e.target.closest("[data-vdel]");
+    if (vr) { const v = verlauf[+vr.dataset.vrest]; if (v && confirm("Diesen Stand wiederherstellen? Die aktuelle Liste wird vorher in den Verlauf gesichert.")) { verlaufMerken(); lokal = v.eintraege.slice(); lokalSave(); rebuildMoves(); } return; }
+    if (vd) { const i = +vd.dataset.vdel; if (confirm("Diesen Verlaufseintrag löschen?")) { verlauf.splice(i, 1); verlaufSave(); renderFloat(); } return; }
+    if (e.target.closest(".lf-erledigt")) { if (confirm("Die Änderungen wurden als gelesen markiert bzw. gelöscht? Sie werden dann in den Verlauf verschoben und aus diesem Browser entfernt.")) { verlaufMerken(); lokal = []; lokalSave(); rebuildMoves(); } }
   });
   // Übernommene Zuordnungen (von uns in data/zuordnungen.json eingetragen) für alle Besucher
   fetch("data/zuordnungen.json?t=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.json() : [])).then((list) => { festFromFile = Array.isArray(list) ? list : []; rebuildMoves(); }).catch(() => rebuildMoves());
@@ -1161,7 +1182,7 @@
       try { await navigator.clipboard.writeText(t); b.textContent = "✓ kopiert"; }
       catch (err) { window.prompt("Text zum Kopieren:", t); }
     } else if (b.dataset.lk === "verwerfen") {
-      if (confirm("Alle noch nicht gesendeten Änderungen in diesem Browser löschen?")) { lokal = []; lokalSave(); rebuildMoves(); }
+      if (confirm("Alle noch nicht gesendeten Änderungen in diesem Browser löschen?")) { verlaufMerken(); lokal = []; lokalSave(); rebuildMoves(); }
     }
   });
   function moveBadge(g, s) {

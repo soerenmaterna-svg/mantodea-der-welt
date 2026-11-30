@@ -1397,3 +1397,11 @@ tr.sammel td { background: #fff4d6; font-weight: 600; }
 .bearb-dialog { width: min(640px, 94vw); max-height: 94vh; border: 0; border-radius: 14px; padding: 0; background: var(--accent-soft, #f3f6f1); color: inherit; overflow: auto; }
 .bearb-dialog::backdrop { background: rgba(0, 0, 0, .6); }
 .bearb-dialog .bearb { margin: 0; }
+/* Schwebendes Panel: Kopfzeile mit Verlauf und Schließen, Verlaufsliste */
+.lf-kopf { display: flex; justify-content: flex-end; gap: 6px; margin: -4px -4px 4px; }
+.lf-kopf button { width: 30px; height: 30px; padding: 0; border-radius: 999px; border: 1px solid var(--line, #ccc); background: #fff; cursor: pointer; font-size: 14px; line-height: 1; }
+.lf-verlauf { border-top: 1px solid var(--line, #ddd); padding-top: 8px; display: grid; gap: 6px; }
+.lf-verlauf p { margin: 0; font-size: .9em; }
+.lf-vitem { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: .85em; }
+.lf-vknoepfe { display: flex; gap: 6px; }
+.lf-vknoepfe button { padding: 3px 8px; font-size: .85em; }
