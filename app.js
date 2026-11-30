@@ -92,6 +92,8 @@
       SAMMEL.push(rec); SAMMEL_G.set(g, rec); BYKEY.set(rec.k, rec);
     }
   }
+  // Anzahl der Fotos einer Sammelgruppe ohne die bereits verschobenen Fotos
+  const sgAnzahl = (r) => { if (!r.voll || !(r.fotos || []).length) return r.anzahl || 0; const out = typeof latestMove === "function" ? r.fotos.filter((f) => { const lm = latestMove(moveKey(f)); return lm && lm.von === r.k && lm.nach !== r.k; }).length : 0; return r.fotos.length - out; };
   // Sammelgruppe nach der Gattung einfügen, wenn sie zu den Filtern passt
   function sammelOk(rec) {
     if (state.family && rec.f !== state.family) return false;
@@ -138,7 +140,8 @@
       [live.filter((s) => s.p || ufOf(s)).length, "Arten mit Foto"],
       // alle eingetragenen Fotos: Galerie (iNaturalist, GBIF, Museen, alte Bücher), Flickr, Titelbilder ohne Galerie, ggf. geschützte
       // zusätzlich die Fotos der Sammelgruppen „unident.“ (zählen als Fotos, nicht als Arten oder Gattungen)
-      [DATA.reduce((n, s) => n + (s.gn || 0) + (s.fn || 0) + (s.p && !s.gn && !s.fn ? 1 : 0) + ((ufOf(s) || []).length), 0) + SAMMEL.reduce((n, r) => n + r.anzahl, 0), "Fotos"],
+      [DATA.reduce((n, s) => n + (s.gn || 0) + (s.fn || 0) + (s.p && !s.gn && !s.fn ? 1 : 0) + ((ufOf(s) || []).length), 0) + SAMMEL.reduce((n, r) => n + sgAnzahl(r), 0)
+        + [...new Set(liveMoves.filter((m) => m.typ === "verschoben").flatMap((m) => [m.nach, m.von]))].filter((k) => k && !String(k).startsWith("sg-")).reduce((n, k) => n + movedNet(k), 0), "Fotos"],
     ].map(([n, l]) => `<div><b>${fmt.format(n)}</b><span>${l}</span></div>`).join("");
   }
   if (M.generated) $("generated").textContent = "Datenstand: " + fmtDate(M.generated);
@@ -203,7 +206,8 @@
   let enNames = null;
   try { enNames = new Intl.DisplayNames(["en"], { type: "region" }); } catch (e) { /* alter Browser */ }
   function ortOf(ref) {
-    const v = ORTE && ref && ORTE[ref]; if (!v) return "";
+    const v = ORTE && ref && ORTE[ref];
+    if (!v) { const lm = ref && liveMoves.find((m) => m.ref === ref && m.fo); return lm ? lm.fo : ""; }
     const [pl, cc] = v; const land = cc ? cname(cc) : "";
     const en = cc && enNames ? (enNames.of(cc) || "").toLowerCase() : "";
     // Hausnummern, Postleitzahlen und das (englische) Land entfernen, höchstens zwei Ortsteile behalten
@@ -417,7 +421,7 @@
       <div class="img">${f ? `<img src="${esc(f.u)}" alt="${esc(s.g)} unident." loading="lazy" referrerpolicy="no-referrer">` : PLACEHOLDER}</div>
       <div class="body">
         <h3><i>${esc(s.g)}</i> unident.</h3>
-        <p class="auth">${s.anzahl ? `${fmt.format(s.anzahl)} ${s.anzahl === 1 ? "Foto" : "Fotos"}` : "noch keine Fotos"}</p>
+        <p class="auth">${sgAnzahl(s) ? `${fmt.format(sgAnzahl(s))} ${sgAnzahl(s) === 1 ? "Foto" : "Fotos"}` : "noch keine Fotos"}</p>
         <p class="common">alle nicht näher bestimmten Arten dieser Gattung</p>
         <p class="tax"><span>${esc(s.f)}</span> › <i>${esc(s.g)}</i></p>
       </div>
@@ -438,7 +442,7 @@
     </article>`;
   }
   function row(s) {
-    if (s.sammel) return `<tr class="sammel" data-k="${esc(s.k)}" tabindex="0"><td class="thumb">${s.fotos[0] ? `<img src="${esc(s.fotos[0].u)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}</td><td><i>${esc(s.g)}</i> unident.<div class="auth">${fmt.format(s.anzahl)} Fotos</div></td><td><i>${esc(s.g)}</i></td><td>${esc(s.f)}</td><td></td><td class="tnum">–</td></tr>`;
+    if (s.sammel) return `<tr class="sammel" data-k="${esc(s.k)}" tabindex="0"><td class="thumb">${s.fotos[0] ? `<img src="${esc(s.fotos[0].u)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}</td><td><i>${esc(s.g)}</i> unident.<div class="auth">${fmt.format(sgAnzahl(s))} Fotos</div></td><td><i>${esc(s.g)}</i></td><td>${esc(s.f)}</td><td></td><td class="tnum">–</td></tr>`;
     return `<tr data-k="${esc(s.k)}" tabindex="0">
       <td class="thumb">${s.p ? imgTag(s, "") : ""}</td>
       <td><i>${esc(s.n)}</i>${flags(s)}<div class="auth">${esc(s.a)}</div></td>
@@ -1001,6 +1005,7 @@
     refreshMoves();
     if (zoomRedraw) zoomRedraw();
     renderFloat();
+    if (typeof drawStats === "function") drawStats();
   }
   // Schwebender Knopf oben rechts: Anzahl der Änderungen und E-Mail senden, bis sie als gesendet markiert werden
   const lokalMailHref = () => `mailto:${MAIL}?subject=${encodeURIComponent("Mantodea: Zuordnungen (" + lokal.length + ")")}&body=${encodeURIComponent(lokalText())}`;
@@ -1419,6 +1424,12 @@
       <p class="muted small">Foto: ${esc(f.by || "unbekannt")} · ${esc(f.lic || "")} · <a href="${esc(f.ref || "#")}" target="_blank" rel="noopener">Beobachtung bei iNaturalist ↗</a></p>
       <div id="lightbox" class="lightbox zoomer" hidden></div>`;
   }
+  // Fotos, die eine Art durch Verschieben dazu bekommt (+) oder abgibt (−)
+  function movedNet(k) {
+    const ein = movedIn(k).length;
+    const aus = liveMoves.filter((m) => m.typ === "verschoben" && m.von === k && m.nach !== k && latestMove(m.foto) === m).length;
+    return ein - aus;
+  }
   function sammelRender() {
     if (!sgState) return;
     const s = sgState.s;
@@ -1491,7 +1502,7 @@
         <p class="d-tax">Mantodea › <a href="#" data-fam="${esc(s.f)}">${esc(s.f)}</a>${s.sf && !s.sf.startsWith("(") ? ` › ${esc(s.sf)}` : ""} › <a href="#" data-gen="${esc(s.g)}" data-genfam="${esc(s.f)}"><i>${esc(s.g)}</i></a></p>
       </section>
       <section class="d-card">
-        ${s.gb || s.fb ? `<h3 class="d-h">Fotos <small>${(s.gn || 0) + (s.fn || 0)} Fotos${s.fn ? ` (davon ${s.fn} von Flickr)` : ""} · antippen zum Vergrößern</small></h3><div id="d-gal"><p class="muted">Lade Fotos …</p></div>` :
+        ${s.gb || s.fb ? `<h3 class="d-h">Fotos <small>${(s.gn || 0) + (s.fn || 0) + movedNet(s.k)} Fotos${s.fn ? ` (davon ${s.fn} von Flickr)` : ""} · antippen zum Vergrößern</small></h3><div id="d-gal"><p class="muted">Lade Fotos …</p></div>` :
           (ufOf(s) || netzLit(s) || (SA && window.MANTODEA_NETZ && (window.MANTODEA_NETZ.belege || {})[s.k]) ? `<h3 class="d-h">Fotos</h3><div id="d-gal"></div>` : `<h3 class="d-h">Fotos</h3><p class="muted">Keine weiteren frei lizenzierten Fotos gefunden.</p>`)}
       </section>
       <section class="d-card">
