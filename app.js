@@ -224,11 +224,12 @@
   // CSS für die Bearbeitung: nur Anzeige, das Originalfoto bleibt unverändert
   const bearbCss = (b) => {
     if (!b) return "";
-    const r = b.r || 0, f = b.f ? -1 : 1, z = b.z || 1;
-    const t = b.t || 0, bo = b.b || 0, l = b.l || 0, rr = b.rr || 0;
-    if (!r && f === 1 && z === 1 && !t && !bo && !l && !rr) return "";
-    const S = z * Math.min(100 / (100 - l - rr), 100 / (100 - t - bo));          // Ausschnitt auf die Fläche vergrößern
-    const tx = -((l + (100 - rr)) / 2 - 50), ty = -((t + (100 - bo)) / 2 - 50);  // Ausschnitt in die Mitte schieben
+    const r = ((b.r || 0) % 360 + 360) % 360, f = b.f ? -1 : 1, z = b.z || 1;
+    const t = b.t || 0, bo = b.b || 0, l = b.l || 0, rr = b.rr || 0, px = b.px || 0, py = b.py || 0;
+    if (!r && f === 1 && z === 1 && !t && !bo && !l && !rr && !px && !py) return "";
+    const rad = r * Math.PI / 180, gap = Math.abs(Math.cos(rad)) + Math.abs(Math.sin(rad));  // beim Drehen automatisch so vergrößern, dass keine Ecken leer bleiben
+    const S = z * gap * Math.min(100 / (100 - l - rr), 100 / (100 - t - bo));              // Ausschnitt auf die Fläche vergrößern
+    const tx = -((l + (100 - rr)) / 2 - 50) + px, ty = -((t + (100 - bo)) / 2 - 50) + py;  // Ausschnitt in die Mitte, plus Verschiebung
     return `transform:rotate(${r}deg) scaleX(${f}) scale(${S.toFixed(4)}) translate(${tx.toFixed(3)}%, ${ty.toFixed(3)}%);transform-origin:50% 50%;clip-path:inset(${t}% ${rr}% ${bo}% ${l}%);`;
   };
   const titleRef = (k) => liveTitle[k] || TITEL[k] || null;
@@ -1248,7 +1249,7 @@
   function saveBearb(s, ref, b) {
     const u = liveTitleU[String(s.k)] || "";
     lokal = lokal.filter((m) => !(m.typ === "hauptbild" && String(m.k) === String(s.k)));
-    lokal.push({ id: "lokal-" + Date.now(), typ: "hauptbild", k: String(s.k), art: s.n, ref, u, bearb: { r: b.r || 0, f: b.f ? 1 : 0, z: b.z || 1, t: b.t || 0, b: b.b || 0, l: b.l || 0, rr: b.rr || 0 }, zeit: new Date().toISOString() });
+    lokal.push({ id: "lokal-" + Date.now(), typ: "hauptbild", k: String(s.k), art: s.n, ref, u, bearb: { r: b.r || 0, f: b.f ? 1 : 0, z: b.z || 1, t: b.t || 0, b: b.b || 0, l: b.l || 0, rr: b.rr || 0, px: b.px || 0, py: b.py || 0 }, zeit: new Date().toISOString() });
     lokalSave(); rebuildMoves();
   }
   function openBearb(s) {
@@ -1256,29 +1257,40 @@
     const btn = document.querySelector("#d-body .bearb-btn"), img = document.querySelector("#d-body .d-hero .d-img img");
     if (!s || !img || !btn || document.querySelector("#d-body .bearb")) return;
     const ref = titleRef(s.k) || (s.p && s.p.ref); if (!ref) return;
-    const saved = liveTitleBearb[String(s.k)] || {};
-    let d = { r: saved.r || 0, f: saved.f || 0, z: saved.z || 1, t: saved.t || 0, b: saved.b || 0, l: saved.l || 0, rr: saved.rr || 0 };
+    const DEF = { r: 0, f: 0, z: 1, t: 0, b: 0, l: 0, rr: 0, px: 0, py: 0 };
+    let d = Object.assign({}, DEF, liveTitleBearb[String(s.k)] || {});
     const pane = document.createElement("div");
     pane.className = "bearb";
+    const rng = (key, label, min, max, step) => `<label class="bearb-s"><span>${label} <b data-val="${key}"></b></span><input type="range" min="${min}" max="${max}" step="${step}" data-key="${key}"></label>`;
     pane.innerHTML = `
-      <p class="bearb-hint">Änderungen sind nur auf dieser Seite sichtbar, bis du sie mit der E-Mail übernehmen lässt. Das Originalfoto bleibt unverändert.</p>
+      <p class="bearb-hint">So sieht das Bild in der Artübersicht aus. Änderungen sind nur auf dieser Seite sichtbar, bis du sie mit der E-Mail übernehmen lässt. Das Originalfoto bleibt unverändert.</p>
+      <div class="bearb-prevwrap"><div class="bearb-prev"><img alt=""></div><span class="bearb-prevtxt">Vorschau Artübersicht (4:3)</span></div>
       <div class="bearb-row">
         <button type="button" data-bact="rl">↺ 90°</button>
         <button type="button" data-bact="rr">↻ 90°</button>
         <button type="button" data-bact="fl">⇆ Spiegeln</button>
       </div>
-      <label class="bearb-s">Zoom <input type="range" min="1" max="3" step="0.05" data-bz value="${d.z}"></label>
-      <label class="bearb-s">Oben abschneiden <input type="range" min="0" max="45" step="1" data-bc="t" value="${d.t}"></label>
-      <label class="bearb-s">Unten abschneiden <input type="range" min="0" max="45" step="1" data-bc="b" value="${d.b}"></label>
-      <label class="bearb-s">Links abschneiden <input type="range" min="0" max="45" step="1" data-bc="l" value="${d.l}"></label>
-      <label class="bearb-s">Rechts abschneiden <input type="range" min="0" max="45" step="1" data-bc="rr" value="${d.rr}"></label>
+      ${rng("r", "Drehen (Grad)", 0, 359, 1)}
+      ${rng("z", "Zoom", 1, 3, 0.05)}
+      ${rng("px", "Verschieben waagerecht", -50, 50, 1)}
+      ${rng("py", "Verschieben senkrecht", -50, 50, 1)}
+      ${rng("t", "Oben abschneiden", 0, 45, 1)}
+      ${rng("b", "Unten abschneiden", 0, 45, 1)}
+      ${rng("l", "Links abschneiden", 0, 45, 1)}
+      ${rng("rr", "Rechts abschneiden", 0, 45, 1)}
       <div class="bearb-row">
         <button type="button" data-bact="save" class="bearb-ok">Speichern</button>
         <button type="button" data-bact="reset">Zurücksetzen</button>
         <button type="button" data-bact="cancel">Abbrechen</button>
       </div>`;
     btn.insertAdjacentElement("afterend", pane);
-    const paint = () => { img.style.cssText = bearbCss(d); };
+    const prevImg = pane.querySelector(".bearb-prev img"); prevImg.src = img.src;
+    // Regler und Zahlen auf den aktuellen Stand bringen
+    const sync = () => {
+      pane.querySelectorAll("input[data-key]").forEach((i) => { i.value = d[i.dataset.key]; });
+      pane.querySelectorAll("[data-val]").forEach((o) => { o.textContent = d[o.dataset.val]; });
+    };
+    const paint = () => { const css = bearbCss(d); img.style.cssText = css; prevImg.style.cssText = css; sync(); };
     pane.addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-bact]"); if (!btn) return;
       const a = btn.dataset.bact;
@@ -1287,14 +1299,12 @@
       if (a === "rl") d.r = (d.r + 270) % 360;
       if (a === "rr") d.r = (d.r + 90) % 360;
       if (a === "fl") d.f = d.f ? 0 : 1;
-      if (a === "reset") d = { r: 0, f: 0, z: 1, t: 0, b: 0, l: 0, rr: 0 };
-      if (a === "reset") pane.querySelectorAll("input[type=range]").forEach((i) => { i.value = i.min === "1" ? 1 : 0; });
+      if (a === "reset") d = Object.assign({}, DEF);
       paint();
     });
     pane.addEventListener("input", (e) => {
-      const i = e.target;
-      if (i.dataset.bc) d[i.dataset.bc] = +i.value;
-      if (i.hasAttribute("data-bz")) d.z = +i.value;
+      const i = e.target; if (!i.dataset.key) return;
+      d[i.dataset.key] = +i.value;
       paint();
     });
     paint();
