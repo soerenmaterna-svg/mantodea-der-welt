@@ -122,7 +122,7 @@
   "ref": "https://www.inaturalist.org/observations/73675046",
   "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/120308109/large.jpeg",
   "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/120308109/large.jpeg",
-  "zeit": "2026-11-30T19:33:27.000Z",
+  "zeit": "2026-11-30T20:03:49.000Z",
   "typ": "hauptbild"
  },
  {
@@ -545,6 +545,168 @@
    "s": 1.3219,
    "x": 0.0649,
    "y": -0.0162
+  }
+ },
+ {
+  "t": "h",
+  "k": "c9H8X",
+  "art": "Acontista eximia",
+  "ref": "https://www.inaturalist.org/photos/314842106",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/314842106/medium.jpeg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/314842106/medium.jpeg",
+  "zeit": "2026-11-30T20:03:49.000Z",
+  "bearb": {
+   "v": 3,
+   "r": 40,
+   "f": 0,
+   "s": 2.9955,
+   "x": -0.0298,
+   "y": -0.1001
+  }
+ },
+ {
+  "t": "h",
+  "k": "c9N2P",
+  "art": "Acromantis lilii",
+  "ref": "https://www.inaturalist.org/observations/181344286",
+  "u": "https://static.inaturalist.org/photos/316037967/large.jpeg",
+  "typ": "hauptbild",
+  "foto": "https://static.inaturalist.org/photos/316037967/large.jpeg",
+  "zeit": "2026-11-30T20:03:49.000Z",
+  "bearb": {
+   "v": 3,
+   "r": 264,
+   "f": 0,
+   "s": 0.89,
+   "x": 0,
+   "y": 0
+  }
+ },
+ {
+  "t": "h",
+  "k": "c9N2Q",
+  "art": "Acromantis luzonica",
+  "ref": "https://www.inaturalist.org/observations/261249085",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/469310484/medium.jpeg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/469310484/medium.jpeg",
+  "zeit": "2026-11-30T20:03:49.000Z",
+  "bearb": {
+   "v": 3,
+   "r": 117,
+   "f": 0,
+   "s": 1.518,
+   "x": -0.2083,
+   "y": -0.092
+  }
+ },
+ {
+  "t": "h",
+  "k": "c9N2R",
+  "art": "Acromantis montana",
+  "ref": "https://www.inaturalist.org/observations/17908119",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/27353052/large.jpg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/27353052/large.jpg",
+  "zeit": "2026-11-30T20:03:49.000Z",
+  "bearb": {
+   "v": 3,
+   "r": 0,
+   "f": 0,
+   "s": 1,
+   "x": 0,
+   "y": 0
+  }
+ },
+ {
+  "t": "h",
+  "k": "c9N2S",
+  "art": "Acromantis moultoni",
+  "ref": "https://www.inaturalist.org/observations/408238758",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/750385248/large.jpg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/750385248/large.jpg",
+  "zeit": "2026-11-30T20:03:49.000Z",
+  "bearb": {
+   "v": 3,
+   "r": 0,
+   "f": 0,
+   "s": 1.5209,
+   "x": 0.0758,
+   "y": 0.0541
+  }
+ },
+ {
+  "t": "h",
+  "k": "c64NFS",
+  "art": "Acromantis oligoneura",
+  "ref": "https://www.inaturalist.org/observations/31982326",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/50114571/large.jpg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/50114571/large.jpg",
+  "zeit": "2026-11-30T20:03:49.000Z",
+  "bearb": {
+   "v": 3,
+   "r": 292,
+   "f": 0,
+   "s": 0.8,
+   "x": 0,
+   "y": 0
+  }
+ },
+ {
+  "t": "h",
+  "k": "c9N2V",
+  "art": "Acromantis palauana",
+  "ref": "https://www.inaturalist.org/observations/72357977",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/117960792/large.jpg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/117960792/large.jpg",
+  "zeit": "2026-11-30T20:03:49.000Z",
+  "bearb": {
+   "v": 3,
+   "r": 0,
+   "f": 0,
+   "s": 1.9661,
+   "x": 0.1001,
+   "y": -0.4086
+  }
+ },
+ {
+  "t": "h",
+  "k": "i1671006",
+  "art": "Acromantis vaorum",
+  "ref": "https://www.inaturalist.org/photos/743717086",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/743717086/medium.jpg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/743717086/medium.jpg",
+  "zeit": "2026-11-30T20:03:49.000Z",
+  "bearb": {
+   "v": 3,
+   "r": 298,
+   "f": 0,
+   "s": 0.83,
+   "x": 0,
+   "y": 0
+  }
+ },
+ {
+  "t": "h",
+  "k": "i1610485",
+  "art": "Acromantis zhiliangi",
+  "ref": "https://www.inaturalist.org/observations/359668946",
+  "u": "https://static.inaturalist.org/photos/656236594/large.jpg",
+  "typ": "hauptbild",
+  "foto": "https://static.inaturalist.org/photos/656236594/large.jpg",
+  "zeit": "2026-11-30T20:03:49.000Z",
+  "bearb": {
+   "v": 3,
+   "r": 0,
+   "f": 0,
+   "s": 1.4532,
+   "x": -0.23,
+   "y": -0.0081
   }
  }
 ]
