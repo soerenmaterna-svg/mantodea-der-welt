@@ -1330,13 +1330,13 @@
     s.fotos.forEach((f, i) => { const k = f.cc || ""; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); });
     const keys = [...groups.keys()].sort((a, b) => (!a ? 1 : !b ? -1 : coll.compare(landName(a), landName(b))));
     const zeile = (i) => {
-      const f = s.fotos[i], g = galItems[i].g, n = vermutung(s.g, f.cc).length;
+      const f = s.fotos[i], g = galItems[i].g;
       return `<button type="button" class="sgo-zeile" data-sgo="${i}"><img src="${esc(f.u)}" alt="" loading="lazy" referrerpolicy="no-referrer">
-        <span class="sgo-txt"><b>${f.fo ? esc(f.fo) : "Fundort unbekannt"}</b>
-        <span class="muted small">${n ? `${n} mögliche ${n === 1 ? "Art" : "Arten"} aus diesem Land` : "keine Vermutung"}</span>${moveBadge(g, s)}</span></button>`;
+        <span class="sgo-txt"><b>${esc(s.g)} spec.</b>
+        <span class="muted small sgo-fo">${f.fo ? esc(f.fo) : "Fundort unbekannt"}</span>${moveBadge(g, s)}</span></button>`;
     };
-    const abschnitte = keys.map((k) => `<h3 class="sgo-land">${esc(landName(k))} <small>${groups.get(k).length}</small></h3>
-      <div class="sgo-liste">${groups.get(k).map(zeile).join("")}</div>`).join("");
+    const abschnitte = keys.map((k) => { const n = vermutung(s.g, k).length; return `<h3 class="sgo-land">${esc(landName(k))} <small>${groups.get(k).length}</small>${n ? ` <small>(${n} mögliche ${n === 1 ? "Art" : "Arten"})</small>` : ""}</h3>
+      <div class="sgo-liste">${groups.get(k).map(zeile).join("")}</div>`; }).join("");
     return `${!moveDb && lokal.length ? lokalBanner() : ""}
       <div class="sg-kopf"><h2><i>${esc(s.g)}</i> unident.</h2>
       <p class="muted">Unbestimmte Arten der Gattung <i>${esc(s.g)}</i> (${esc(s.f)}). Darin können verschiedene Arten stecken. Die Fotos sind nach Land sortiert. Antippen öffnet ein Foto.</p></div>
