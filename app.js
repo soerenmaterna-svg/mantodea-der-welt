@@ -981,13 +981,13 @@
     await loadOrte();
     galItems = items.map((g, i) => ({ src: hdSrc(hd && hd.g && hd.g[i]) || (g.d ? "data:image/jpeg;base64," + g.d : g.u), thumb: SA ? smallUrl(g.u) : null, g }));
     const groups = { w: [], m: [], x: [] };
-    items.forEach((g, i) => groups[groupOfItem(g)].push(i));
+    items.forEach((g, i) => groups.x.push(i));          // keine Einteilung nach Geschlecht mehr: alle Fotos in einer Reihe
     const can = titleWritable;
-    box.innerHTML = Object.keys(GRP).filter((k) => groups[k].length || can).map((k) => `<h4 class="g-group">${GRP[k]} <small>${groups[k].length}</small></h4>
+    box.innerHTML = ["x"].filter((k) => groups[k].length).map((k) => `
       <div class="gallery gdrop" data-grp="${k}">${groups[k].map((i) => { const g = items[i];
       return `<button type="button" class="gthumb" data-gi="${i}" title="${esc((g.a ? g.a + " · " : "") + (g.src === "Fachliteratur" ? "Abbildung: " : "Foto: ") + g.by + (ortOf(g.ref) ? " · " + ortOf(g.ref) : ""))}"><img src="${galItems[i].thumb || galItems[i].src}" alt="${esc(s.n)} Foto ${i + 1}" loading="lazy" draggable="false">${moveBadge(g, s)}</button>`; }).join("")}${can && !groups[k].length ? `<p class="gempty">Fotos hierher ziehen</p>` : ""}</div>`).join("")
-      + (can ? `<p class="muted small ghint">Falsch einsortiert? Foto ${matchMedia("(pointer: coarse)").matches ? "kurz gedrückt halten und" : "mit der Maus"} in das richtige Feld ziehen.</p>` : "") + ufHtml();
-    if (can) enableDrag(box, s, items);
+      + ""  + ufHtml();
+
     box.onclick = (e) => { const b = e.target.closest(".gthumb"); if (b) openZoom(s, +b.dataset.gi + 1); };
     if (!moveDb && lokal.length) box.insertAdjacentHTML("afterbegin", lokalBanner());
     applyTitle(s);
