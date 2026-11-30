@@ -1405,3 +1405,7 @@ tr.sammel td { background: #fff4d6; font-weight: 600; }
 .lf-vitem { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: .85em; }
 .lf-vknoepfe { display: flex; gap: 6px; }
 .lf-vknoepfe button { padding: 3px 8px; font-size: .85em; }
+/* Hauptbild-Knopf in der Zeile von „Vergleichen“: gleiche Größe, grün */
+.d-vgl-zeile .bearb-btn.bearb-gruen { display: inline-block; margin: 0 0 0 8px; font: 600 .78rem/1 system-ui, sans-serif; padding: 4px 8px; border-radius: 999px; border: 1px solid #2e7d32; background: #2e7d32; color: #fff; cursor: pointer; white-space: nowrap; vertical-align: middle; }
+.d-vgl-zeile .bearb-btn.bearb-gruen:hover { background: #1b5e20; }
+@media (max-width: 700px) { .d-vgl-zeile .bearb-btn.bearb-gruen { margin: 0 0 0 8px; font-size: .85rem; padding: 6px 12px; } }

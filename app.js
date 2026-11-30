@@ -1767,7 +1767,7 @@
       <div id="lightbox" class="lightbox zoomer" hidden></div>`);
     $("d-body").scrollTop = 0;
     $("d-body").dataset.k = s.k; s._title = null;
-    { const hero = $("d-body").querySelector(".d-hero"), hi = hero && hero.querySelector(".d-img img"); if (hero && hi && !$("d-body").querySelector(".bearb-btn")) hero.insertAdjacentHTML("afterend", `<button type="button" class="bearb-btn">✂️ Hauptbild bearbeiten</button>`); }
+    { const vz = $("d-body").querySelector(".d-vgl-zeile"), hi = $("d-body").querySelector(".d-hero .d-img img"); if (vz && hi && !vz.querySelector(".bearb-btn")) vz.insertAdjacentHTML("beforeend", `<button type="button" class="bearb-btn bearb-gruen d-vgl-k">✂️ Hauptbild bearbeiten</button>`); }
     prefetchSpecies(s.k);
     loadOrte().then(() => { const o = s.p && ortOf(s.p.ref); const cr = document.querySelector(".d-hero .credit"); if (o && cr && $("d-body").dataset.k == s.k && !cr.querySelector(".fo")) cr.insertAdjacentHTML("beforeend", ` · <span class="fo">📍 ${esc(o)}</span>`); });
     loadHD(s.k).then((hd) => { const im = document.querySelector(".d-hero .d-img img"); if (hd && hd.f && im && $("d-body").dataset.k == s.k && !liveTitle[s.k] && !TITEL[s.k]) { im.removeAttribute("data-ik"); im.src = hdSrc(hd.f); } });   // ein gewähltes Hauptbild hat Vorrang
