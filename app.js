@@ -1056,7 +1056,7 @@
     if (e.target.closest(".lf-erledigt")) { if (confirm("Wurde die E-Mail gesendet? Dann werden die Änderungen aus diesem Browser entfernt.")) { lokal = []; lokalSave(); rebuildMoves(); } }
   });
   // Übernommene Zuordnungen (von uns in data/zuordnungen.json eingetragen) für alle Besucher
-  fetch("data/zuordnungen.json?t=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.json() : [])).then((list) => { festFromFile = Array.isArray(list) ? list : []; rebuildMoves(); }).catch(() => {});
+  fetch("data/zuordnungen.json?t=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.json() : [])).then((list) => { festFromFile = Array.isArray(list) ? list : []; rebuildMoves(); }).catch(() => rebuildMoves());
   setTimeout(() => renderFloat(), 0);   // schwebender Knopf beim Start, falls Änderungen gespeichert sind
   const lokalText = () => `Bitte in data/zuordnungen.json übernehmen:\n` + JSON.stringify(lokal.map((m) => (m.typ === "falsch"
     ? { t: "f", u: m.u || m.ref, von: m.von_n, fo: m.fo || "" }
