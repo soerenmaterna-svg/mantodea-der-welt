@@ -131,13 +131,16 @@
   // ---------- Kopfzeile
   const fams = [...new Set(DATA.map((s) => s.f))].sort(coll.compare);
   // Kopfzeilen-Kacheln: werden bei jeder Änderung neu berechnet (auch wenn geschützte Fotos ein-/ausgeblendet werden)
+  // Art ohne eigenes Foto, aber mit einem verschobenen Foto: das verschobene Foto ist das Bild
+  const movedPhoto = (s) => { const m = movedIn(s.k)[0]; return m ? { u: m.u, by: m.by, l: m.l, src: m.src, ref: m.ref } : null; };
+  const hasFoto = (s) => !!(s.p || ufOf(s) || movedIn(s.k).length);
   function drawStats() {
     const live = DATA.filter((s) => !s.x);
     $("stats").innerHTML = [
       [live.length, "rezente Arten"],
       [new Set(DATA.map((s) => s.g)).size, "Gattungen"],
       [fams.filter((f) => !f.startsWith("(")).length, "Familien"],
-      [live.filter((s) => s.p || ufOf(s)).length, "Arten mit Foto"],
+      [live.filter((s) => hasFoto(s)).length, "Arten mit Foto"],
       // alle eingetragenen Fotos: Galerie (iNaturalist, GBIF, Museen, alte Bücher), Flickr, Titelbilder ohne Galerie, ggf. geschützte
       // zusätzlich die Fotos der Sammelgruppen „unident.“ (zählen als Fotos, nicht als Arten oder Gattungen)
       [DATA.reduce((n, s) => n + (s.gn || 0) + (s.fn || 0) + (s.p && !s.gn && !s.fn ? 1 : 0) + ((ufOf(s) || []).length), 0) + SAMMEL.reduce((n, r) => n + sgAnzahl(r), 0)
@@ -358,7 +361,7 @@
     const terms = state.q.toLowerCase().split(/\s+/).filter(Boolean);
     return DATA.filter((s) =>
       (!state.hideFossil || !s.x) &&
-      (!state.onlyPhoto || s.p || ufOf(s)) &&
+      (!state.onlyPhoto || hasFoto(s)) &&
       (!state.family || s.f === state.family) &&
       (!state.genus || s.g === state.genus) &&
       (!state.abc || s.n[0].toUpperCase() === state.abc) &&
@@ -429,6 +432,10 @@
   }
   function card(s) {
     if (s.sammel) return sammelCard(s);
+    if (!s.p && !ufOf(s) && movedPhoto(s)) { const mp = movedPhoto(s); return `<article class="card" tabindex="0" data-k="${esc(s.k)}">
+      <div class="img"><img src="${esc(mp.u)}" alt="${esc(s.n)}" loading="lazy" referrerpolicy="no-referrer"></div>
+      <p class="credit">Foto: ${esc(mp.by || "siehe Quelle")} · verschoben</p>
+      <div class="body"><h3><i>${esc(s.n)}</i>${flags(s)}</h3><p class="auth">${esc(s.a)}</p><p class="tax"><span>${esc(s.f)}</span> › <i>${esc(s.g)}</i></p></div></article>`; }
     return `<article class="card" tabindex="0" data-k="${esc(s.k)}">
       <div class="img">${s.p ? imgTag(s, s.n) : ufOf(s) ? ufImg(ufOf(s)[0], s.n) + ufBadge(ufOf(s)[0]) : PLACEHOLDER}</div>
       ${s.p ? `<p class="credit">${credit(s.p, true)}</p>` : ufOf(s) ? `<p class="credit uf">${ufCredit(ufOf(s)[0])}</p>` : ""}
@@ -566,7 +573,7 @@
     const by = [state.q.trim() ? "Suche" : "", nf ? (nf === 1 ? "Filter" : `${nf} Filter`) : ""].filter(Boolean).join(" und ");
     // Die Trefferzahl erscheint erst, wenn gesucht oder gefiltert wird
     $("count-text").hidden = !by;
-    const nWith = arten.filter((x) => x.p || ufOf(x)).length, nAll = (() => { const w = state.onlyPhoto; state.onlyPhoto = false; const r = filtered().length; state.onlyPhoto = w; return r; })();
+    const nWith = arten.filter((x) => hasFoto(x)).length, nAll = (() => { const w = state.onlyPhoto; state.onlyPhoto = false; const r = filtered().length; state.onlyPhoto = w; return r; })();
     if (state.onlySammel) {
       $("count-text").hidden = false;
       $("count-text").innerHTML = `<b>${fmt.format(current.length)} ${current.length === 1 ? "Gattung" : "Gattungen"}</b> mit „unident.“-Einträgen · diese Einträge zählen nicht als Arten`;
@@ -595,7 +602,7 @@
     $("more").hidden = state.shown >= total;
     $("more").textContent = `Weitere Arten anzeigen (${fmt.format(Math.max(0, total - state.shown))} übrig)`;
     { const was = state.onlyPhoto; state.onlyPhoto = false; const base = filtered(); state.onlyPhoto = was;
-      $("ph-all").textContent = fmt.format(base.length); $("ph-with").textContent = fmt.format(base.filter((s) => s.p || ufOf(s)).length); }
+      $("ph-all").textContent = fmt.format(base.length); $("ph-with").textContent = fmt.format(base.filter((s) => hasFoto(s)).length); }
     const sw = $("photo-switch"); sw.classList.toggle("on", state.onlyPhoto);
     sw.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.ph === "1") === state.onlyPhoto)));
     document.querySelectorAll(".view button").forEach((b) => b.classList.toggle("on", b.dataset.view === state.view));
