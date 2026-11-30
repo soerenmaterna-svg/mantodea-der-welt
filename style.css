@@ -1365,3 +1365,10 @@ tr.sammel td { background: #fff4d6; font-weight: 600; }
 .zmv .zset:disabled { background: #2a5a27; border-color: #2a5a27; opacity: .8; }
 .zmv { flex-wrap: nowrap; }
 .zmv button { font-size: .8rem; padding: 6px 9px; white-space: nowrap; }
+
+/* Steckbrief-Foto: Pfeile am Bildrand zum Blättern durch die Fotos der Art */
+.d-hero .d-img { position: relative; }
+.d-hero .hero-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; width: 40px; height: 56px; border: 0; border-radius: 10px; background: rgba(0, 0, 0, .32); color: #fff; font-size: 2rem; line-height: 1; cursor: pointer; opacity: .75; padding: 0; display: flex; align-items: center; justify-content: center; }
+.d-hero .hero-nav:hover, .d-hero .hero-nav:focus-visible { opacity: 1; background: rgba(0, 0, 0, .5); }
+.d-hero .hero-nav.links { left: 6px; }
+.d-hero .hero-nav.rechts { right: 6px; }

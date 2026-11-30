@@ -990,6 +990,7 @@
 
     box.onclick = (e) => { const b = e.target.closest(".gthumb"); if (b) openZoom(s, +b.dataset.gi + 1); };
     if (!moveDb && lokal.length) box.insertAdjacentHTML("afterbegin", lokalBanner());
+    { const dimg = document.querySelector(".d-hero .d-img"); if (dimg && galItems.length > 1 && !dimg.querySelector(".hero-nav")) dimg.insertAdjacentHTML("beforeend", `<button type="button" class="hero-nav links" aria-label="Vorheriges Foto">‹</button><button type="button" class="hero-nav rechts" aria-label="Nächstes Foto">›</button>`); }
     applyTitle(s);
   }
   // ---------- Fotos einer anderen Art zuordnen oder als „Art falsch“ markieren (Datenbank "fotozuordnungen", nur Mitwirkende)
@@ -1183,6 +1184,19 @@
       const k = $("d-body") && $("d-body").dataset.k; const s = k && BYKEY.get(k); if (s && $("detail").open) applyTitle(s);
     }, () => {});
   })();
+  function showHero(it) {
+    const im = document.querySelector(".d-hero .d-img img");
+    if (im) { im.removeAttribute("data-ik"); im.src = it.src; }
+    const cr = document.querySelector(".d-hero .credit"); if (cr) { const o = ortOf(it.g.ref); cr.innerHTML = credit({ l: it.g.l, by: it.g.by, src: it.g.src, ref: it.g.ref }, false) + (o ? ` · <span class="fo">📍 ${esc(o)}</span>` : ""); }
+    const tag = document.querySelector(".d-hero .front-tag"); if (tag) tag.textContent = it.g.a || "Foto";
+  }
+  // Im Steckbrief durch die Fotos der Art blättern (Pfeile oder Wischen)
+  function heroStep(s, dir) {
+    if (!galItems || galItems.length < 2) return;
+    const n = galItems.length, start = s._heroIdx != null ? s._heroIdx : Math.max(0, galItems.findIndex((it) => it.g.ref === titleRef(s.k)));
+    s._heroIdx = (start + dir + n) % n;
+    showHero(galItems[s._heroIdx]);
+  }
   function applyTitle(s) {
     const ref = titleRef(s.k); if (!ref || !galItems.length) return;
     const i = galItems.findIndex((it) => it.g.ref === ref); if (i < 0) return;
@@ -1376,6 +1390,20 @@
     };
     lb.onkeydown = null;
   }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".hero-nav"); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const s = BYKEY.get(String($("d-body").dataset.k)); if (s) heroStep(s, b.classList.contains("links") ? -1 : 1);
+  }, true);
+  // Wischen links/rechts im Steckbrief-Foto
+  let hwX = null, hwY = null;
+  document.addEventListener("touchstart", (e) => { const h = e.target.closest(".d-hero"); hwX = h && e.touches.length === 1 ? e.touches[0].clientX : null; hwY = e.touches[0] ? e.touches[0].clientY : null; }, { passive: true });
+  document.addEventListener("touchend", (e) => {
+    if (hwX === null || !e.target.closest(".d-hero")) { hwX = null; return; }
+    const dx = e.changedTouches[0].clientX - hwX, dy = e.changedTouches[0].clientY - hwY; hwX = null;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const s = BYKEY.get(String($("d-body").dataset.k)); if (s) heroStep(s, dx < 0 ? 1 : -1);
+  }, { passive: true });
   document.addEventListener("keydown", (e) => {
     const lb = $("lightbox"); if (!lb || lb.hidden) return;
     if (e.key === "ArrowRight") lb.querySelector(".next")?.click();
