@@ -183,7 +183,7 @@
   const netzLit = (s) => { const L = SA && window.MANTODEA_NETZ && (window.MANTODEA_NETZ.lit || {})[s.k]; return L && L.length ? L : null; };
   const litListe = (L) => `<ul class="lit netz-lit">${L.map((x) => `<li>${licChip(x.l, "Lizenz: " + (x.l || "unbekannt"))} <a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>
     <span class="muted">${esc([x.au, x.y].filter(Boolean).join(" "))}${x.j ? " · " + esc(x.j) : ""}${x.sn ? " · " + esc(x.sn) : ""}</span>${x.abb ? ` · <b class="abb">${x.abb} ${x.abb === 1 ? "Abbildung" : "Abbildungen"} der Art</b>` : x.ta ? ` · <span class="abb">Artbeschreibung</span>` : ""}${x.pdf ? ` · <a href="${esc(x.pdf)}" target="_blank" rel="noopener">PDF ↗</a>` : ""}</li>`).join("")}</ul>`;
-  const ufImg = (x, alt) => `<img src="${esc(x.u)}" alt="${esc(alt || "")}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
+  const ufImg = (x, alt) => `<img data-u="${esc(x.u)}" alt="${esc(alt || "")}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
   const ufBadge = (x, big) => (x.frei ? "" : `<span class="cbadge${big ? " big" : ""}" title="nicht frei lizenziert">©</span>`);
   // Lizenz-Schild: kurz und farbig (grün = frei, orange = frei, aber nicht kommerziell, rot = © / unbekannt)
   const licKurz = (l) => {
@@ -242,47 +242,89 @@
     return r.f || null;
   };
   const pre = new Set();
-  function prefetch(u) { if (!SA || !u || pre.has(u) || pre.size > 400) return; pre.add(u); const im = new Image(); im.decoding = "async"; im.src = u; }
+  const knappAufHandy = window.matchMedia && matchMedia("(pointer: coarse)").matches;   // Handy/Tablet: weniger Vorab-Ladungen
+  function prefetch(u) { if (!SA || !u || pre.has(u) || pre.size > (knappAufHandy ? 60 : 400)) return; pre.add(u); const im = new Image(); im.decoding = "async"; im.src = u; }
   function prefetchSpecies(k) {
     if (!SA) return; const r = RM[k]; if (!r) return;
     prefetch(r.f); (r.g || []).forEach((g) => prefetch(g[0]));
   }
+  // ----- Bildladen: höchstens 4 Ladevorgänge gleichzeitig, Zeitlimit je Versuch, mehrere Runden mit Pausen,
+  // danach die eingebaute Kopie. Das sichtbare Bild bekommt erst eine Adresse, wenn sie wirklich geladen hat.
+  const LADEN_MAX = 4; let laufend = 0; const ladeWarteschlange = [];
+  const ladeSlot = () => new Promise((res) => {
+    const start = () => { laufend++; res(() => { laufend--; const n = ladeWarteschlange.shift(); if (n) n(); }); };
+    if (laufend < LADEN_MAX) start(); else ladeWarteschlange.push(start);
+  });
+  const warte = (ms) => new Promise((r) => setTimeout(r, ms));
+  function probe(url, ms) {   // lädt in einem eigenen, unsichtbaren Bild vor
+    return new Promise((res) => {
+      const t = new Image(); t.decoding = "async";
+      const fin = (ok) => { clearTimeout(timer); t.onload = t.onerror = null; res(ok); };
+      const timer = setTimeout(() => fin(false), ms);
+      t.onload = () => fin(true); t.onerror = () => fin(false); t.src = url;
+    });
+  }
+  async function probeQueued(url) { const frei = await ladeSlot(); try { return await probe(url, 12000); } finally { frei(); } }
+  // Platzhalter, die beim Wiederverbinden von selbst neu laden
+  const wartenAufNetz = new Set();
+  window.addEventListener("online", () => { [...wartenAufNetz].forEach((ph) => { if (ph.isConnected) ph.click(); }); wartenAufNetz.clear(); });
+  async function ladeFoto(img, rec, kand) {
+    for (let runde = 0; runde < 3; runde++) {
+      const liste = runde === 2 ? kand.map((x) => x + (x.includes("?") ? "&" : "?") + "r=" + Date.now()) : kand;   // Runde 1 und 2: gleiche Adresse nochmal; Runde 3: neue Adresse (Zwischenspeicher umgehen)
+      for (const u of liste) { if (await probeQueued(u)) { img.src = u; return true; } }
+      if (runde < 2) await warte([1500, 4000][runde]);
+    }
+    // letzter Weg: die im Projekt mitgelieferte Kopie
+    if (rec && rec.p) for (let v = 0; v < 2; v++) {
+      try {
+        await loadChunk(rec.p.b);
+        const d = chunks[rec.p.b] && chunks[rec.p.b][rec.k];
+        if (d) { img.src = "data:image/jpeg;base64," + d; return true; }
+        break;
+      } catch (e) { await warte(1500); }
+    }
+    return false;
+  }
+  // neu(ph) ersetzt den Platzhalter durch ein neues Bild und lädt es erneut
+  function zeigePlatzhalter(img, neu) {
+    const ph = Object.assign(document.createElement("div"), { className: "ph ph-neu", textContent: "Foto lädt nicht – antippen zum erneuten Laden" });
+    ph.addEventListener("click", (ev) => { ev.stopPropagation(); ev.preventDefault(); wartenAufNetz.delete(ph); neu(ph); });
+    img.replaceWith(ph); wartenAufNetz.add(ph);
+  }
+  // Reihenfolge: mittlere Größe -> große Größe -> gespeichertes kleines Foto; alle Endungen (.jpg/.jpeg/.png)
+  const endungen = (x) => { const m = x && x.match(/^(.*\/photos\/\d+\/(?:medium|large)\.)(jpe?g|png)$/i); return m ? ["jpg", "jpeg", "png"].filter((e) => e !== m[2].toLowerCase()).map((e) => m[1] + e) : []; };
   async function fill(img) {
     const rec = RECS.get(img.dataset.ik);
+    if (!rec) return;
     img.removeAttribute("data-ik");
-    if (rec && !img.closest("#d-gal")) img.style.cssText = bearbCss(liveTitleBearb[String(rec.k)]);   // Bearbeitung des Hauptbilds
+    if (!img.closest("#d-gal")) img.style.cssText = bearbCss(liveTitleBearb[String(rec.k)]);   // Bearbeitung des Hauptbilds
     if (SA) {
       const u = bigOf(rec);
       if (u) {
-        // Reihenfolge: mittlere Größe -> große Größe -> gespeichertes kleines Foto
-        // alle Größen und Dateiendungen (.jpg/.jpeg/.png) probieren, danach einmal erneut nach kurzer Pause
-        const alt = (x) => { const m = x && x.match(/^(.*\/photos\/\d+\/(?:medium|large)\.)(jpe?g|png)$/i); return m ? ["jpg", "jpeg", "png"].filter((e) => e !== m[2].toLowerCase()).map((e) => m[1] + e) : []; };
-        const kandidaten = [...new Set([smallUrl(u), u, ...alt(smallUrl(u)), ...alt(u)])];
-        const tries = kandidaten.slice(1); let wiederholt = false;
-        img.onerror = async () => {
-          const next = tries.shift();
-          if (next) { img.src = next; return; }
-          if (!wiederholt) { wiederholt = true; tries.push(...kandidaten.map((x) => x + (x.includes("?") ? "&" : "?") + "r=" + Date.now())); setTimeout(() => { img.src = tries.shift(); }, 1500); return; }
-          img.onerror = null;
-          try { await loadChunk(rec.p.b); img.src = "data:image/jpeg;base64," + chunks[rec.p.b][rec.k]; } catch (e) {
-            // Nicht geladen: antippen lädt das Foto neu
-            const ph = Object.assign(document.createElement("div"), { className: "ph ph-neu", textContent: "Foto nicht geladen – antippen zum Neuladen" });
-            ph.addEventListener("click", (ev) => { ev.stopPropagation(); ev.preventDefault(); const ni = document.createElement("img"); ni.dataset.ik = rec.k; ni.alt = ""; ni.referrerPolicy = "no-referrer"; ph.replaceWith(ni); fill(ni); });
-            img.replaceWith(ph);
-          }
-        };
-        img.src = kandidaten[0]; return;
+        const kand = [...new Set([smallUrl(u), u, ...endungen(smallUrl(u)), ...endungen(u)])];
+        if (!(await ladeFoto(img, rec, kand))) zeigePlatzhalter(img, (ph) => { const ni = document.createElement("img"); ni.dataset.ik = rec.k; ni.alt = ""; ph.replaceWith(ni); fill(ni); });
+        return;
       }
     }
     try {
       const ts = rec.p && !String(rec.k).startsWith("u") ? await titleSrcFor(rec) : null;
       if (ts) { img.src = ts; return; }
-      await loadChunk(rec.p.b);
-      img.src = "data:image/jpeg;base64," + chunks[rec.p.b][rec.k];
-    } catch (e) {
-      img.replaceWith(Object.assign(document.createElement("div"), { className: "ph", textContent: "Foto konnte nicht geladen werden" }));
-    }
+    } catch (e) { /* weiter mit der Kopie */ }
+    if (!(await ladeFoto(img, rec, []))) zeigePlatzhalter(img, (ph) => { const ni = document.createElement("img"); ni.dataset.ik = rec.k; ni.alt = ""; ph.replaceWith(ni); fill(ni); });
   }
+  // Bilder mit fester Adresse (data-u): Gattungsfotos, Sammelgruppen, Vergrößerung. Werden beim Erscheinen geladen.
+  async function fillU(img) {
+    const u = img.dataset.u; if (!u) return;
+    img.removeAttribute("data-u");
+    if (!(await ladeFoto(img, null, [u, ...endungen(u)]))) zeigePlatzhalter(img, (ph) => { const ni = document.createElement("img"); ni.alt = img.alt; ni.dataset.u = u; ph.replaceWith(ni); fillU(ni); });
+  }
+  const ioU = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { ioU.unobserve(e.target); fillU(e.target); } }), { rootMargin: "400px" }) : null;
+  const beobachteU = (im) => (ioU ? ioU.observe(im) : fillU(im));
+  new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => {
+    if (n.nodeType !== 1) return;
+    if (n.matches && n.matches("img[data-u]")) beobachteU(n);
+    if (n.querySelectorAll) n.querySelectorAll("img[data-u]").forEach(beobachteU);
+  }))).observe(document.body, { childList: true, subtree: true });
   const io = "IntersectionObserver" in window
     ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); fill(e.target); } }), { rootMargin: "400px" })
     : null;
@@ -444,7 +486,7 @@
   function sammelCard(s) {
     const f = s.fotos[0];
     return `<article class="card sammel" tabindex="0" data-k="${esc(s.k)}">
-      <div class="img">${f ? `<img src="${esc(f.u)}" alt="${esc(s.g)} unident." loading="lazy" referrerpolicy="no-referrer">` : PLACEHOLDER}</div>
+      <div class="img">${f ? `<img data-u="${esc(f.u)}" alt="${esc(s.g)} unident." loading="lazy" referrerpolicy="no-referrer">` : PLACEHOLDER}</div>
       <div class="body">
         <h3><i>${esc(s.g)}</i> unident.</h3>
         <p class="auth">${sgAnzahl(s) ? `${fmt.format(sgAnzahl(s))} ${sgAnzahl(s) === 1 ? "Foto" : "Fotos"}` : "noch keine Fotos"}</p>
@@ -456,7 +498,7 @@
   function card(s) {
     if (s.sammel) return sammelCard(s);
     if (!s.p && !ufOf(s) && movedPhoto(s)) { const mp = movedPhoto(s); return `<article class="card" tabindex="0" data-k="${esc(s.k)}">
-      <div class="img"><img src="${esc(mp.u)}" alt="${esc(s.n)}" loading="lazy" referrerpolicy="no-referrer"></div>
+      <div class="img"><img data-u="${esc(mp.u)}" alt="${esc(s.n)}" loading="lazy" referrerpolicy="no-referrer"></div>
       <p class="credit">Foto: ${esc(mp.by || "siehe Quelle")} · verschoben</p>
       <div class="body"><h3><i>${esc(s.n)}</i>${flags(s)}</h3><p class="auth">${esc(s.a)}</p><p class="tax"><span>${esc(s.f)}</span> › <i>${esc(s.g)}</i></p></div></article>`; }
     return `<article class="card" tabindex="0" data-k="${esc(s.k)}">
@@ -472,7 +514,7 @@
     </article>`;
   }
   function row(s) {
-    if (s.sammel) return `<tr class="sammel" data-k="${esc(s.k)}" tabindex="0"><td class="thumb">${s.fotos[0] ? `<img src="${esc(s.fotos[0].u)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}</td><td><i>${esc(s.g)}</i> unident.<div class="auth">${fmt.format(sgAnzahl(s))} Fotos</div></td><td><i>${esc(s.g)}</i></td><td>${esc(s.f)}</td><td></td><td class="tnum">–</td></tr>`;
+    if (s.sammel) return `<tr class="sammel" data-k="${esc(s.k)}" tabindex="0"><td class="thumb">${s.fotos[0] ? `<img data-u="${esc(s.fotos[0].u)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}</td><td><i>${esc(s.g)}</i> unident.<div class="auth">${fmt.format(sgAnzahl(s))} Fotos</div></td><td><i>${esc(s.g)}</i></td><td>${esc(s.f)}</td><td></td><td class="tnum">–</td></tr>`;
     return `<tr data-k="${esc(s.k)}" tabindex="0">
       <td class="thumb">${s.p ? imgTag(s, "") : ""}</td>
       <td><i>${esc(s.n)}</i>${flags(s)}<div class="auth">${esc(s.a)}</div></td>
@@ -1538,7 +1580,7 @@
     const keys = [...groups.keys()].sort((a, b) => (!a ? 1 : !b ? -1 : coll.compare(landName(a), landName(b))));
     const zeile = (i) => {
       const f = s.fotos[i], g = galItems[i].g;
-      return `<button type="button" class="sgo-zeile" data-sgo="${i}"><img src="${esc(f.u)}" alt="" loading="lazy" referrerpolicy="no-referrer">
+      return `<button type="button" class="sgo-zeile" data-sgo="${i}"><img data-u="${esc(f.u)}" alt="" loading="lazy" referrerpolicy="no-referrer">
         <span class="sgo-txt"><b>${esc(s.g)} spec.</b>
         <span class="muted small sgo-fo">${f.fo ? esc(f.fo) : "Fundort unbekannt"}</span>${moveBadge(g, s)}</span></button>`;
     };
@@ -1561,7 +1603,7 @@
       <p class="sgp-fo"><b>Fundort:</b> ${f.fo ? esc(f.fo) : "unbekannt"}${f.cc ? ` · ${esc(landName(f.cc))}` : ""}</p>
       ${moveBadge(g, s)}
       <div class="sgp-bildwrap">
-        <img class="sgp-img" data-sgp-zoom="${i}" src="${esc(f.u)}" alt="${esc(s.g)} unident." referrerpolicy="no-referrer">
+        <img class="sgp-img" data-sgp-zoom="${i}" data-u="${esc(f.u)}" alt="${esc(s.g)} unident." referrerpolicy="no-referrer">
         <button type="button" class="sgp-side links" data-nav="${i - 1}" aria-label="Vorheriges Foto" ${i <= 0 ? "disabled" : ""}>‹</button>
         <button type="button" class="sgp-side rechts" data-nav="${i + 1}" aria-label="Nächstes Foto" ${i >= s.fotos.length - 1 ? "disabled" : ""}>›</button>
       </div>
