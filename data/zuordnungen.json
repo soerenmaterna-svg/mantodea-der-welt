@@ -942,5 +942,221 @@
    "x": 0,
    "y": 0
   }
+ },
+ {
+  "t": "h",
+  "k": "cJ5Z7",
+  "art": "Astyliasula phyllopus",
+  "ref": "https://www.inaturalist.org/observations/175504992",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/305018522/large.jpeg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/305018522/large.jpeg",
+  "zeit": "2026-11-30T21:32:47.000Z",
+  "bearb": {
+   "v": 3,
+   "r": 0,
+   "f": 0,
+   "s": 1,
+   "x": 0.0225,
+   "y": 0.0476
+  }
+ },
+ {
+  "t": "h",
+  "k": "cJ5Z6",
+  "art": "Astyliasula major",
+  "ref": "https://www.inaturalist.org/observations/200160393",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/353087221/large.jpg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/353087221/large.jpg",
+  "zeit": "2026-11-30T21:32:47.000Z",
+  "bearb": {
+   "v": 3,
+   "r": 0.79,
+   "f": 0,
+   "s": 1.2155,
+   "x": 0,
+   "y": 0
+  }
+ },
+ {
+  "t": "h",
+  "k": "cQ9WQ",
+  "art": "Camelomantis parva",
+  "ref": "https://www.inaturalist.org/observations/62111661",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/99474762/large.jpeg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/99474762/large.jpeg",
+  "zeit": "2026-11-30T21:32:47.000Z",
+  "bearb": {
+   "v": 3,
+   "r": 2.26,
+   "f": 0,
+   "s": 1.3037,
+   "x": -0.0291,
+   "y": 0.0635
+  }
+ },
+ {
+  "t": "h",
+  "k": "cQ9WR",
+  "art": "Camelomantis penangica",
+  "ref": "https://www.inaturalist.org/observations/69239757",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/112310895/large.jpeg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/112310895/large.jpeg",
+  "zeit": "2026-11-30T21:32:47.000Z",
+  "bearb": {
+   "v": 3,
+   "r": 337.53,
+   "f": 0,
+   "s": 1.2381,
+   "x": 0.1165,
+   "y": 0
+  }
+ },
+ {
+  "t": "h",
+  "k": "cSND5",
+  "art": "Ceratomantis saussurii",
+  "ref": "https://www.inaturalist.org/observations/297797082",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/536349998/large.jpg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/536349998/large.jpg",
+  "zeit": "2026-11-30T21:32:47.000Z",
+  "bearb": {
+   "v": 3,
+   "r": 0.76,
+   "f": 0,
+   "s": 1.2694,
+   "x": 0.0265,
+   "y": 0.0132
+  }
+ },
+ {
+  "t": "h",
+  "k": "cSMRJ",
+  "art": "Ceratocrania macra",
+  "ref": "https://www.inaturalist.org/observations/224349246",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/397611615/large.jpg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/397611615/large.jpg",
+  "zeit": "2026-11-30T21:32:47.000Z",
+  "bearb": {
+   "v": 3,
+   "r": 5.27,
+   "f": 0,
+   "s": 1.4363,
+   "x": -0.0251,
+   "y": 0.1549
+  }
+ },
+ {
+  "t": "h",
+  "k": "cRTPT",
+  "art": "Catestiasula moultoni",
+  "ref": "https://www.inaturalist.org/observations/236400237",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/707615223/large.jpg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/707615223/large.jpg",
+  "zeit": "2026-11-30T21:32:47.000Z",
+  "bearb": {
+   "v": 3,
+   "r": 1.44,
+   "f": 0,
+   "s": 1.5633,
+   "x": 0,
+   "y": 0
+  }
+ },
+ {
+  "t": "h",
+  "k": "cVM8Q",
+  "art": "Citharomantis falcata",
+  "ref": "https://www.inaturalist.org/observations/246134397",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/439340645/large.jpeg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/439340645/large.jpeg",
+  "zeit": "2026-11-30T21:32:47.000Z",
+  "bearb": {
+   "v": 3,
+   "r": 30.1,
+   "f": 0,
+   "s": 1.0508,
+   "x": -0.0754,
+   "y": 0.0132
+  }
+ },
+ {
+  "t": "h",
+  "k": "c6BCXS",
+  "art": "Creobroter pictipennis",
+  "ref": "https://www.inaturalist.org/observations/214382608",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/378930201/large.jpg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/378930201/large.jpg",
+  "zeit": "2026-11-30T21:32:47.000Z",
+  "bearb": {
+   "v": 3,
+   "r": 348.73,
+   "f": 0,
+   "s": 1.9415,
+   "x": -0.233,
+   "y": -0.0503
+  }
+ },
+ {
+  "t": "h",
+  "k": "c34YGM",
+  "art": "Deroplatys desiccata",
+  "ref": "https://www.inaturalist.org/observations/204493908",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/361461575/large.jpeg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/361461575/large.jpeg",
+  "zeit": "2026-11-30T21:32:47.000Z",
+  "bearb": {
+   "v": 3,
+   "r": 348.13,
+   "f": 0,
+   "s": 1.4947,
+   "x": 0,
+   "y": 0.0199
+  }
+ },
+ {
+  "t": "h",
+  "k": "c34YGR",
+  "art": "Deroplatys lobata",
+  "ref": "https://www.inaturalist.org/observations/281044615",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/504790354/large.jpg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/504790354/large.jpg",
+  "zeit": "2026-11-30T21:32:47.000Z",
+  "bearb": {
+   "v": 3,
+   "r": 308.17,
+   "f": 0,
+   "s": 1.0091,
+   "x": 0.0013,
+   "y": 0
+  }
+ },
+ {
+  "t": "h",
+  "k": "c34YGY",
+  "art": "Deroplatys trigonodera",
+  "ref": "https://www.inaturalist.org/observations/184942680",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/322902960/large.jpg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/322902960/large.jpg",
+  "zeit": "2026-11-30T21:32:47.000Z",
+  "bearb": {
+   "v": 3,
+   "r": 45.68,
+   "f": 0,
+   "s": 1.1955,
+   "x": 0.0371,
+   "y": 0.139
+  }
  }
 ]
