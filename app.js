@@ -249,9 +249,14 @@
         img.onerror = async () => {
           const next = tries.shift();
           if (next) { img.src = next; return; }
-          if (!wiederholt) { wiederholt = true; tries.push(...kandidaten); setTimeout(() => { img.src = tries.shift(); }, 1500); return; }
+          if (!wiederholt) { wiederholt = true; tries.push(...kandidaten.map((x) => x + (x.includes("?") ? "&" : "?") + "r=" + Date.now())); setTimeout(() => { img.src = tries.shift(); }, 1500); return; }
           img.onerror = null;
-          try { await loadChunk(rec.p.b); img.src = "data:image/jpeg;base64," + chunks[rec.p.b][rec.k]; } catch (e) { img.replaceWith(Object.assign(document.createElement("div"), { className: "ph", textContent: "Foto konnte nicht geladen werden" })); }
+          try { await loadChunk(rec.p.b); img.src = "data:image/jpeg;base64," + chunks[rec.p.b][rec.k]; } catch (e) {
+            // Nicht geladen: antippen lädt das Foto neu
+            const ph = Object.assign(document.createElement("div"), { className: "ph ph-neu", textContent: "Foto nicht geladen – antippen zum Neuladen" });
+            ph.addEventListener("click", (ev) => { ev.stopPropagation(); ev.preventDefault(); const ni = document.createElement("img"); ni.dataset.ik = rec.k; ni.alt = ""; ni.referrerPolicy = "no-referrer"; ph.replaceWith(ni); fill(ni); });
+            img.replaceWith(ph);
+          }
         };
         img.src = kandidaten[0]; return;
       }

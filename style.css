@@ -1372,3 +1372,4 @@ tr.sammel td { background: #fff4d6; font-weight: 600; }
 .d-hero .hero-nav:hover, .d-hero .hero-nav:focus-visible { opacity: 1; background: rgba(0, 0, 0, .5); }
 .d-hero .hero-nav.links { left: 6px; }
 .d-hero .hero-nav.rechts { right: 6px; }
+.ph.ph-neu { cursor: pointer; }
