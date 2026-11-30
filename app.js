@@ -221,16 +221,12 @@
   }
   const liveTitle = {}, liveTitleU = {};             // gewähltes Hauptbild je Art (ref, Adresse)
   const liveTitleBearb = {};                         // Bearbeitung des Hauptbilds je Art (drehen, spiegeln, zoomen, zuschneiden)
-  // CSS für die Bearbeitung: nur Anzeige, das Originalfoto bleibt unverändert
+  // Bearbeitung der Kachel (v2): Position relativ zum Kachel-Fenster. x in Breiten, y in Höhen des Fensters.
+  // s = Breite des Fotos im Verhältnis zur Fensterbreite, r = Drehung in Grad, f = Spiegelung (0/1).
   const bearbCss = (b) => {
-    if (!b) return "";
-    const r = ((b.r || 0) % 360 + 360) % 360, f = b.f ? -1 : 1, z = b.z || 1;
-    const t = b.t || 0, bo = b.b || 0, l = b.l || 0, rr = b.rr || 0, px = b.px || 0, py = b.py || 0;
-    if (!r && f === 1 && z === 1 && !t && !bo && !l && !rr && !px && !py) return "";
-    // object-fit: contain zeigt das ganze Originalfoto, damit man bis an seine Ränder schieben kann (nicht nur den Kachel-Ausschnitt)
-    const S = z * Math.min(100 / (100 - l - rr), 100 / (100 - t - bo));                    // Ausschnitt auf die Fläche vergrößern
-    const tx = -((l + (100 - rr)) / 2 - 50) + px, ty = -((t + (100 - bo)) / 2 - 50) + py;  // Ausschnitt in die Mitte, plus Verschiebung
-    return `object-fit:contain;transform:rotate(${r}deg) scaleX(${f}) scale(${S.toFixed(4)}) translate(${tx.toFixed(3)}%, ${ty.toFixed(3)}%);transform-origin:50% 50%;clip-path:inset(${t}% ${rr}% ${bo}% ${l}%);`;
+    if (!b || b.v !== 2) return "";
+    const sx = b.f ? -1 : 1;
+    return `position:absolute;max-width:none;width:${(b.s * 100).toFixed(3)}%;height:auto;left:calc(50% + ${(b.x * 100).toFixed(3)}%);top:calc(50% + ${(b.y * 100).toFixed(3)}%);transform:translate(-50%,-50%) scaleX(${sx}) rotate(${(b.r || 0).toFixed(2)}deg);`;
   };
   const titleRef = (k) => liveTitle[k] || TITEL[k] || null;
   const bigOf = (rec) => {
@@ -1291,63 +1287,90 @@
   function saveBearb(s, ref, b) {
     const u = liveTitleU[String(s.k)] || "";
     lokal = lokal.filter((m) => !(m.typ === "hauptbild" && String(m.k) === String(s.k)));
-    lokal.push({ id: "lokal-" + Date.now(), typ: "hauptbild", k: String(s.k), art: s.n, ref, u, bearb: { r: b.r || 0, f: b.f ? 1 : 0, z: b.z || 1, t: b.t || 0, b: b.b || 0, l: b.l || 0, rr: b.rr || 0, px: b.px || 0, py: b.py || 0 }, zeit: new Date().toISOString() });
+    lokal.push({ id: "lokal-" + Date.now(), typ: "hauptbild", k: String(s.k), art: s.n, ref, u, bearb: { v: 2, r: +b.r.toFixed(2), f: b.f ? 1 : 0, s: +b.s.toFixed(4), x: +b.x.toFixed(4), y: +b.y.toFixed(4) }, zeit: new Date().toISOString() });
     lokalSave(); rebuildMoves();
   }
   function openBearb(s) {
-    // Editor liegt außerhalb des Steckbrief-Fotos, damit Klicks dort nicht die Vollansicht öffnen
-    const btn = document.querySelector("#d-body .bearb-btn"), img = document.querySelector("#d-body .d-hero .d-img img");
-    if (!s || !img || !btn || document.querySelector("#d-body .bearb")) return;
+    // Editor liegt außerhalb des Steckbrief-Fotos; das Steckbrief-Foto bleibt unverändert
+    const btn = document.querySelector("#d-body .bearb-btn"), src = document.querySelector("#d-body .d-hero .d-img img");
+    if (!s || !src || !btn || document.querySelector("#d-body .bearb")) return;
     const ref = titleRef(s.k) || (s.p && s.p.ref); if (!ref) return;
-    const DEF = { r: 0, f: 0, z: 1, t: 0, b: 0, l: 0, rr: 0, px: 0, py: 0 };
-    let d = Object.assign({}, DEF, liveTitleBearb[String(s.k)] || {});
+    const hochkant = window.matchMedia && matchMedia("(max-width: 700px)").matches;   // Kachel ist auf dem Handy quadratisch
+    const F = hochkant ? 1 : 4 / 3;                                                 // Seitenverhältnis des Kachel-Fensters
+    const nat = src.naturalWidth && src.naturalHeight ? src.naturalWidth / src.naturalHeight : 4 / 3;
+    const deckend = Math.max(1, nat / F);                                            // Startgröße: Foto deckt das Fenster ab
+    const frisch = () => ({ v: 2, r: 0, f: 0, s: deckend, x: 0, y: 0 });
+    let d = Object.assign(frisch(), liveTitleBearb[String(s.k)] && liveTitleBearb[String(s.k)].v === 2 ? liveTitleBearb[String(s.k)] : {});
     const pane = document.createElement("div");
     pane.className = "bearb";
-    const rng = (key, label, min, max, step) => `<label class="bearb-s"><span>${label} <b data-val="${key}"></b></span><input type="range" min="${min}" max="${max}" step="${step}" data-key="${key}"></label>`;
     pane.innerHTML = `
-      <p class="bearb-hint">So sieht das Bild in der Artübersicht aus. Änderungen sind nur auf dieser Seite sichtbar, bis du sie mit der E-Mail übernehmen lässt. Das Originalfoto bleibt unverändert.</p>
-      <div class="bearb-prevwrap"><div class="bearb-prev"><img alt=""></div><span class="bearb-prevtxt">Vorschau Artübersicht (4:3)</span></div>
+      <p class="bearb-hint">Schiebe das Foto mit Maus oder Finger, bis das Tier im hellen Rahmen ist. Zoomen: Mausrad oder zwei Finger zusammen und auseinander. Drehen: zwei Finger drehen oder der Regler. Der helle Rahmen entspricht genau der Kachel. Das Foto im Steckbrief bleibt unverändert.</p>
+      <div class="bearb-stage"><div class="bearb-win"><img alt="" draggable="false" src=""></div></div>
       <div class="bearb-row">
         <button type="button" data-bact="rl">↺ 90°</button>
         <button type="button" data-bact="rr">↻ 90°</button>
         <button type="button" data-bact="fl">⇆ Spiegeln</button>
+        <button type="button" data-bact="reset">Zurücksetzen</button>
       </div>
-      ${rng("r", "Drehen (Grad)", 0, 359, 1)}
-      ${rng("z", "Zoom (unter 1 = verkleinern)", 0.3, 3, 0.05)}
-      ${rng("px", "Verschieben waagerecht", -100, 100, 1)}
-      ${rng("py", "Verschieben senkrecht", -100, 100, 1)}
-      ${rng("t", "Oben abschneiden", 0, 45, 1)}
-      ${rng("b", "Unten abschneiden", 0, 45, 1)}
-      ${rng("l", "Links abschneiden", 0, 45, 1)}
-      ${rng("rr", "Rechts abschneiden", 0, 45, 1)}
+      <label class="bearb-s"><span>Drehen <b data-val="r"></b></span><input type="range" min="0" max="359" step="1" data-key="r"></label>
+      <label class="bearb-s"><span>Zoom <b data-val="s"></b></span><input type="range" min="0.2" max="5" step="0.01" data-key="s"></label>
       <div class="bearb-row">
         <button type="button" data-bact="save" class="bearb-ok">Speichern</button>
-        <button type="button" data-bact="reset">Zurücksetzen</button>
         <button type="button" data-bact="cancel">Abbrechen</button>
       </div>`;
     btn.insertAdjacentElement("afterend", pane);
-    const prevImg = pane.querySelector(".bearb-prev img"); prevImg.src = img.src;
-    // Regler und Zahlen auf den aktuellen Stand bringen
+    const stage = pane.querySelector(".bearb-stage"), win = pane.querySelector(".bearb-win"), wimg = win.querySelector("img");
+    wimg.src = src.src;
     const sync = () => {
       pane.querySelectorAll("input[data-key]").forEach((i) => { i.value = d[i.dataset.key]; });
-      pane.querySelectorAll("[data-val]").forEach((o) => { o.textContent = d[o.dataset.val]; });
+      pane.querySelectorAll("[data-val]").forEach((o) => { o.textContent = o.dataset.val === "s" ? d.s.toFixed(2) : Math.round(d.r) + "°"; });
     };
-    const paint = () => { prevImg.style.cssText = bearbCss(d); sync(); };   // Vorschau = so sieht die Kachel aus; das Steckbrief-Foto bleibt unverändert
+    const paint = () => { wimg.style.cssText = bearbCss(d); sync(); };
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    // Zeiger (Maus, Finger, Stift): ein Zeiger verschiebt, zwei Zeiger zoomen und drehen
+    const zeiger = new Map(); let geste = null;
+    const fensterMass = () => win.getBoundingClientRect();
+    stage.addEventListener("pointerdown", (e) => { stage.setPointerCapture(e.pointerId); zeiger.set(e.pointerId, { x: e.clientX, y: e.clientY }); geste = null; });
+    stage.addEventListener("pointermove", (e) => {
+      if (!zeiger.has(e.pointerId)) return;
+      const alt = zeiger.get(e.pointerId); zeiger.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const m = fensterMass();
+      if (zeiger.size === 1) {
+        d.x += (e.clientX - alt.x) / m.width; d.y += (e.clientY - alt.y) / m.height;
+      } else if (zeiger.size === 2) {
+        const [a, b] = [...zeiger.values()];
+        const abst = Math.hypot(a.x - b.x, a.y - b.y), winkel = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+        if (geste) {
+          if (geste.abst > 0) d.s = clamp(d.s * abst / geste.abst, 0.2, 5);
+          let dr = winkel - geste.winkel; if (dr > 180) dr -= 360; if (dr < -180) dr += 360;
+          d.r = ((d.r + dr) % 360 + 360) % 360;
+        }
+        geste = { abst, winkel };
+      }
+      paint();
+    });
+    const loslassen = (e) => { zeiger.delete(e.pointerId); geste = null; };
+    stage.addEventListener("pointerup", loslassen); stage.addEventListener("pointercancel", loslassen);
+    stage.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      if (e.shiftKey) d.r = ((d.r + (e.deltaY > 0 ? 3 : -3)) % 360 + 360) % 360;
+      else d.s = clamp(d.s * (1 - e.deltaY * 0.0015), 0.2, 5);   // Trackpad-Pinch kommt ebenfalls als Mausrad
+      paint();
+    }, { passive: false });
     pane.addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-bact]"); if (!btn) return;
-      const a = btn.dataset.bact;
+      const b = e.target.closest("button[data-bact]"); if (!b) return;
+      const a = b.dataset.bact;
       if (a === "save") { saveBearb(s, ref, d); pane.remove(); return; }
       if (a === "cancel") { pane.remove(); return; }
       if (a === "rl") d.r = (d.r + 270) % 360;
       if (a === "rr") d.r = (d.r + 90) % 360;
       if (a === "fl") d.f = d.f ? 0 : 1;
-      if (a === "reset") d = Object.assign({}, DEF);
+      if (a === "reset") d = frisch();
       paint();
     });
     pane.addEventListener("input", (e) => {
       const i = e.target; if (!i.dataset.key) return;
-      d[i.dataset.key] = +i.value;
-      paint();
+      d[i.dataset.key] = +i.value; paint();
     });
     paint();
   }
