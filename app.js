@@ -1291,9 +1291,9 @@
     lokalSave(); rebuildMoves();
   }
   function openBearb(s) {
-    // Editor liegt außerhalb des Steckbrief-Fotos; das Steckbrief-Foto bleibt unverändert
-    const btn = document.querySelector("#d-body .bearb-btn"), src = document.querySelector("#d-body .d-hero .d-img img");
-    if (!s || !src || !btn || document.querySelector("#d-body .bearb")) return;
+    // Editor als eigener modaler Dialog; das Steckbrief-Foto bleibt unverändert
+    const src = document.querySelector("#d-body .d-hero .d-img img");
+    if (!s || !src || document.querySelector("dialog.bearb-dialog[open]")) return;
     const ref = titleRef(s.k) || (s.p && s.p.ref); if (!ref) return;
     const hochkant = window.matchMedia && matchMedia("(max-width: 700px)").matches;   // Kachel ist auf dem Handy quadratisch
     const F = hochkant ? 1 : 4 / 3;                                                 // Seitenverhältnis des Kachel-Fensters
@@ -1318,7 +1318,14 @@
         <button type="button" data-bact="save" class="bearb-ok">Speichern</button>
         <button type="button" data-bact="cancel">Abbrechen</button>
       </div>`;
-    btn.insertAdjacentElement("afterend", pane);
+    const dlg = document.createElement("dialog");
+    dlg.className = "bearb-dialog";
+    dlg.setAttribute("aria-label", "Hauptbild bearbeiten");
+    dlg.appendChild(pane);
+    document.body.appendChild(dlg);
+    const schliessen = () => { if (dlg.open) dlg.close(); };
+    dlg.addEventListener("close", () => dlg.remove());   // auch bei Escape
+    dlg.showModal();
     const stage = pane.querySelector(".bearb-stage"), win = pane.querySelector(".bearb-win"), wimg = win.querySelector("img");
     wimg.src = src.src;
     const sync = () => {
@@ -1360,8 +1367,8 @@
     pane.addEventListener("click", (e) => {
       const b = e.target.closest("button[data-bact]"); if (!b) return;
       const a = b.dataset.bact;
-      if (a === "save") { saveBearb(s, ref, d); pane.remove(); return; }
-      if (a === "cancel") { pane.remove(); return; }
+      if (a === "save") { saveBearb(s, ref, d); schliessen(); return; }
+      if (a === "cancel") { schliessen(); return; }
       if (a === "rl") d.r = (d.r + 270) % 360;
       if (a === "rr") d.r = (d.r + 90) % 360;
       if (a === "fl") d.f = d.f ? 0 : 1;
