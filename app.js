@@ -1014,6 +1014,7 @@
     [...festFromFile, ...dbMoves, ...lokal].sort((a, b) => String(a.zeit).localeCompare(String(b.zeit))).forEach((m) => liveMoves.push(m));
     Object.keys(liveTitle).forEach((k) => { if (!titleDb) { delete liveTitle[k]; delete liveTitleU[k]; } });
     [...festFromFile, ...lokal].filter((m) => m.typ === "hauptbild").forEach((m) => { liveTitle[m.k] = m.ref; if (m.u) liveTitleU[m.k] = m.u; });
+    Object.keys(liveTitle).forEach((k) => refreshCards(k));   // Karten in der Liste auf das gewählte Hauptbild umstellen
     refreshMoves();
     if (zoomRedraw) zoomRedraw();
     renderFloat();
@@ -1579,7 +1580,7 @@
     $("d-body").dataset.k = s.k; s._title = null;
     prefetchSpecies(s.k);
     loadOrte().then(() => { const o = s.p && ortOf(s.p.ref); const cr = document.querySelector(".d-hero .credit"); if (o && cr && $("d-body").dataset.k == s.k && !cr.querySelector(".fo")) cr.insertAdjacentHTML("beforeend", ` · <span class="fo">📍 ${esc(o)}</span>`); });
-    loadHD(s.k).then((hd) => { const im = document.querySelector(".d-hero .d-img img"); if (hd && hd.f && im && $("d-body").dataset.k == s.k) { im.removeAttribute("data-ik"); im.src = hdSrc(hd.f); } });
+    loadHD(s.k).then((hd) => { const im = document.querySelector(".d-hero .d-img img"); if (hd && hd.f && im && $("d-body").dataset.k == s.k && !liveTitle[s.k] && !TITEL[s.k]) { im.removeAttribute("data-ik"); im.src = hdSrc(hd.f); } });   // ein gewähltes Hauptbild hat Vorrang
     fillGallery(s);
     fillErst(s);
     fillTypen(s);
