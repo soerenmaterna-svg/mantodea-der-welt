@@ -1284,8 +1284,8 @@
       <div class="ztitle"><i>${esc(s.n)}</i>${s.de ? `<span>${esc(s.de)}</span>` : ""}</div>
       <div class="zstage"><a class="zlink" target="_blank" rel="noopener"><img alt="${esc(s.n)}" draggable="false"></a></div>
       ${list.length > 1 ? `<button type="button" class="znav prev" aria-label="Vorheriges Foto">‹</button><button type="button" class="znav next" aria-label="Nächstes Foto">›</button>` : ""}
-      <div class="ztools"><button type="button" data-zz="out" aria-label="Verkleinern">－</button><button type="button" data-zz="reset" aria-label="Zurücksetzen">1:1</button><button type="button" data-zz="in" aria-label="Vergrößern">＋</button><span class="zcount"></span><button type="button" class="zset" hidden>🖼️ Als Hauptbild verwenden</button></div>
-      <div class="zmv" hidden><button type="button" data-zm="falsch">⚠️ Art falsch</button><button type="button" data-zm="anders">➡️ Andere Art zuordnen</button><button type="button" data-zm="undo" hidden>↩ Änderung rückgängig machen</button></div>
+      <div class="ztools"><button type="button" data-zz="out" aria-label="Verkleinern">－</button><button type="button" data-zz="reset" aria-label="Zurücksetzen">1:1</button><button type="button" data-zz="in" aria-label="Vergrößern">＋</button><span class="zcount"></span></div>
+      <div class="zmv" hidden><button type="button" data-zm="falsch">⚠️ Art falsch</button><button type="button" data-zm="anders">➡️ Andere Art zuordnen</button><button type="button" data-zm="undo" hidden>↩ Änderung rückgängig machen</button><button type="button" class="zset" hidden>🖼️ Hauptbild</button></div>
       <p class="zhint">Foto antippen: Original in voller Auflösung öffnen · zwei Finger oder ＋/－: zoomen</p>
       <p class="zcap"></p>`;
     lb.hidden = false;
@@ -1330,7 +1330,7 @@
       const un = lb.querySelector('[data-zm="undo"]');
       if (un) { const key = it.key; un.hidden = !key || !lokal.some((m) => m.foto === key); un.disabled = false; un.textContent = "↩ Änderung rückgängig machen"; }
       const zs = lb.querySelector(".zset");
-      if (zs) { const isT = it.ref && it.ref === (titleRef(s.k) || (s.p && s.p.ref)); zs.hidden = it.gi === undefined; zs.disabled = isT; zs.textContent = isT ? "✓ Ist das Hauptbild" : "🖼️ Als Hauptbild verwenden"; }
+      if (zs) { const isT = it.ref && it.ref === (titleRef(s.k) || (s.p && s.p.ref)); zs.hidden = it.gi === undefined; zs.disabled = isT; zs.textContent = isT ? "✓ Hauptbild" : "🖼️ Hauptbild"; }
     };
     show(idx);
     zoomRedraw = () => { if (!lb.hidden) show(idx); };
@@ -1360,7 +1360,7 @@
       if (e.target.closest(".close")) { lb.hidden = true; return; }
       if (e.target.closest(".prev")) return show(idx - 1);
       const zs = e.target.closest(".zset");
-      if (zs && list[idx].gi !== undefined) { zs.disabled = true; setTitle(s, list[idx].gi).then((ok) => { zs.textContent = ok ? "✓ Ist jetzt das Hauptbild" : "Speichern nicht erlaubt"; }); return; }
+      if (zs && list[idx].gi !== undefined) { zs.disabled = true; setTitle(s, list[idx].gi).then((ok) => { zs.textContent = ok ? "✓ Hauptbild" : "Speichern nicht erlaubt"; }); return; }
       if (e.target.closest(".next")) return show(idx + 1);
       const t = e.target.closest("[data-zz]");
       if (t) { const r = stage.getBoundingClientRect(); if (t.dataset.zz === "reset") { z.k = 1; z.x = z.y = 0; apply(); } else zoomAt(r.left + r.width / 2, r.top + r.height / 2, t.dataset.zz === "in" ? 1.6 : 1 / 1.6); }

@@ -1359,3 +1359,9 @@ tr.sammel td { background: #fff4d6; font-weight: 600; }
 #lokal-float.links .lf-panel { right: auto; left: 0; }
 #lokal-float { cursor: grab; touch-action: none; user-select: none; }
 #lokal-float .lf-panel { cursor: default; }
+
+/* Vollansicht: Hauptbild-Knopf in der Zeile der Zuordnungs-Knöpfe, grün und rund */
+.zmv .zset { background: #3f7d3a; border-color: #3f7d3a; color: #fff; border-radius: 999px; font-weight: 600; }
+.zmv .zset:disabled { background: #2a5a27; border-color: #2a5a27; opacity: .8; }
+.zmv { flex-wrap: nowrap; }
+.zmv button { font-size: .8rem; padding: 6px 9px; white-space: nowrap; }
