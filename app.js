@@ -221,12 +221,19 @@
   }
   const liveTitle = {}, liveTitleU = {};             // gewähltes Hauptbild je Art (ref, Adresse)
   const liveTitleBearb = {};                         // Bearbeitung des Hauptbilds je Art (drehen, spiegeln, zoomen, zuschneiden)
-  // Bearbeitung der Kachel (v2): Position relativ zum Kachel-Fenster. x in Breiten, y in Höhen des Fensters.
-  // s = Breite des Fotos im Verhältnis zur Fensterbreite, r = Drehung in Grad, f = Spiegelung (0/1).
-  const bearbCss = (b) => {
-    if (!b || b.v !== 2) return "";
+  // Bearbeitung der Kachel (v3): alle Maße relativ zur Kachelbreite. PC (4:3) und Handy (quadratisch) haben
+  // dieselbe Breite, daher passt dieselbe Einstellung zu beiden. x, y in Breiten; s = Fotobreite in Breiten; r = Grad; f = Spiegelung.
+  // Ältere Einträge (v2): y war in Höhen des 4:3-Fensters gemessen, daher umrechnen (3/4).
+  const bearbNorm = (b) => {
+    if (!b) return null;
+    if (b.v === 3) return b;
+    if (b.v === 2) return Object.assign({}, b, { v: 3, y: b.y * 0.75 });
+    return null;
+  };
+  const bearbCss = (b0) => {
+    const b = bearbNorm(b0); if (!b) return "";
     const sx = b.f ? -1 : 1;
-    return `position:absolute;max-width:none;width:${(b.s * 100).toFixed(3)}%;height:auto;left:calc(50% + ${(b.x * 100).toFixed(3)}%);top:calc(50% + ${(b.y * 100).toFixed(3)}%);transform:translate(-50%,-50%) scaleX(${sx}) rotate(${(b.r || 0).toFixed(2)}deg);`;
+    return `position:absolute;max-width:none;width:${(b.s * 100).toFixed(3)}%;height:auto;left:calc(50% + ${(b.x * 100).toFixed(3)}cqw);top:calc(50% + ${(b.y * 100).toFixed(3)}cqw);transform:translate(-50%,-50%) scaleX(${sx}) rotate(${(b.r || 0).toFixed(2)}deg);`;
   };
   const titleRef = (k) => liveTitle[k] || TITEL[k] || null;
   const bigOf = (rec) => {
@@ -1287,7 +1294,7 @@
   function saveBearb(s, ref, b) {
     const u = liveTitleU[String(s.k)] || "";
     lokal = lokal.filter((m) => !(m.typ === "hauptbild" && String(m.k) === String(s.k)));
-    lokal.push({ id: "lokal-" + Date.now(), typ: "hauptbild", k: String(s.k), art: s.n, ref, u, bearb: { v: 2, r: +b.r.toFixed(2), f: b.f ? 1 : 0, s: +b.s.toFixed(4), x: +b.x.toFixed(4), y: +b.y.toFixed(4) }, zeit: new Date().toISOString() });
+    lokal.push({ id: "lokal-" + Date.now(), typ: "hauptbild", k: String(s.k), art: s.n, ref, u, bearb: { v: 3, r: +b.r.toFixed(2), f: b.f ? 1 : 0, s: +b.s.toFixed(4), x: +b.x.toFixed(4), y: +b.y.toFixed(4) }, zeit: new Date().toISOString() });
     lokalSave(); rebuildMoves();
   }
   function openBearb(s) {
@@ -1295,17 +1302,16 @@
     const src = document.querySelector("#d-body .d-hero .d-img img");
     if (!s || !src || document.querySelector("dialog.bearb-dialog[open]")) return;
     const ref = titleRef(s.k) || (s.p && s.p.ref); if (!ref) return;
-    const hochkant = window.matchMedia && matchMedia("(max-width: 700px)").matches;   // Kachel ist auf dem Handy quadratisch
-    const F = hochkant ? 1 : 4 / 3;                                                 // Seitenverhältnis des Kachel-Fensters
+    const F = 4 / 3;                                                                // PC-Kachel; das Handy-Quadrat hat dieselbe Breite
     const nat = src.naturalWidth && src.naturalHeight ? src.naturalWidth / src.naturalHeight : 4 / 3;
-    const deckend = Math.max(1, nat / F);                                            // Startgröße: Foto deckt das Fenster ab
-    const frisch = () => ({ v: 2, r: 0, f: 0, s: deckend, x: 0, y: 0 });
-    let d = Object.assign(frisch(), liveTitleBearb[String(s.k)] && liveTitleBearb[String(s.k)].v === 2 ? liveTitleBearb[String(s.k)] : {});
+    const deckend = Math.max(1, nat / F);                                            // Startgröße: Foto deckt das PC-Fenster ab
+    const frisch = () => ({ v: 3, r: 0, f: 0, s: deckend, x: 0, y: 0 });
+    let d = Object.assign(frisch(), bearbNorm(liveTitleBearb[String(s.k)]) || {});
     const pane = document.createElement("div");
     pane.className = "bearb";
     pane.innerHTML = `
-      <p class="bearb-hint">Schiebe das Foto mit Maus oder Finger, bis das Tier im hellen Rahmen ist. Zoomen: Mausrad oder zwei Finger zusammen und auseinander. Drehen: zwei Finger drehen oder der Regler. Der helle Rahmen entspricht genau der Kachel. Das Foto im Steckbrief bleibt unverändert.</p>
-      <div class="bearb-stage"><div class="bearb-win"><img alt="" draggable="false" src=""></div></div>
+      <p class="bearb-hint">Schiebe das Foto, bis das Tier im hellen Rahmen (PC-Kachel) ist. Der gestrichelte Rahmen ist die quadratische Handy-Kachel: Wenn das Tier auch dort drin ist, passt es überall. Zoomen: Mausrad oder zwei Finger zusammen und auseinander. Drehen: zwei Finger drehen oder der Regler. Das Foto im Steckbrief bleibt unverändert.</p>
+      <div class="bearb-stage"><div class="bearb-win"><img alt="" draggable="false" src=""><span class="bearb-quad" aria-hidden="true"></span></div></div>
       <div class="bearb-row">
         <button type="button" data-bact="rl">↺ 90°</button>
         <button type="button" data-bact="rr">↻ 90°</button>
@@ -1343,7 +1349,7 @@
       const alt = zeiger.get(e.pointerId); zeiger.set(e.pointerId, { x: e.clientX, y: e.clientY });
       const m = fensterMass();
       if (zeiger.size === 1) {
-        d.x += (e.clientX - alt.x) / m.width; d.y += (e.clientY - alt.y) / m.height;
+        d.x += (e.clientX - alt.x) / m.width; d.y += (e.clientY - alt.y) / m.width;
       } else if (zeiger.size === 2) {
         const [a, b] = [...zeiger.values()];
         const abst = Math.hypot(a.x - b.x, a.y - b.y), winkel = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;

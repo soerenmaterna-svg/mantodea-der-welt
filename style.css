@@ -1390,7 +1390,10 @@ tr.sammel td { background: #fff4d6; font-weight: 600; }
 .bearb-s span { display: flex; justify-content: space-between; }
 .bearb-s b { font-weight: 600; }
 .bearb-s input { width: 100%; }
-@media (max-width: 700px) { .bearb-stage, .bearb-win { aspect-ratio: 1; } }
+/* Maßstab für die Bearbeitung: Positionen sind in Kachelbreiten (cqw) */
+.card .img { container-type: inline-size; }
+.bearb-win { container-type: inline-size; }
+.bearb-quad { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); aspect-ratio: 1; border: 2px dashed #fff; pointer-events: none; }
 .bearb-dialog { width: min(640px, 94vw); max-height: 94vh; border: 0; border-radius: 14px; padding: 0; background: var(--accent-soft, #f3f6f1); color: inherit; overflow: auto; }
 .bearb-dialog::backdrop { background: rgba(0, 0, 0, .6); }
 .bearb-dialog .bearb { margin: 0; }
