@@ -1465,5 +1465,404 @@
    "y": -0.0731
   },
   "manuell": true
+ },
+ {
+  "t": "h",
+  "k": "c668BR",
+  "art": "Alangularis multilobata",
+  "ref": "https://www.inaturalist.org/observations/337943408",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/614456697/large.jpg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/614456697/large.jpg",
+  "zeit": "2026-12-01T17:07:42.000Z",
+  "manuell": true,
+  "bearb": {
+   "v": 3,
+   "r": 344,
+   "f": 0,
+   "s": 1.3225,
+   "x": 0.0298,
+   "y": -0.0135
+  }
+ },
+ {
+  "t": "h",
+  "k": "c5TZ67",
+  "art": "Amantis aeta",
+  "ref": "https://www.inaturalist.org/observations/26208516",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/40675023/large.jpg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/40675023/large.jpg",
+  "zeit": "2026-12-01T17:07:42.000Z",
+  "manuell": true,
+  "bearb": {
+   "v": 3,
+   "r": 10,
+   "f": 0,
+   "s": 1.3905,
+   "x": -0.0866,
+   "y": -0.092
+  }
+ },
+ {
+  "t": "h",
+  "k": "c5TYSY",
+  "art": "Amantis irina",
+  "ref": "https://www.gbif.org/occurrence/1826403510",
+  "u": "https://data.nhm.ac.uk/media/9ac93b23-662c-47b5-a9c0-5d92a5f5ef74",
+  "typ": "hauptbild",
+  "foto": "https://data.nhm.ac.uk/media/9ac93b23-662c-47b5-a9c0-5d92a5f5ef74",
+  "zeit": "2026-12-01T17:07:42.000Z",
+  "manuell": true,
+  "bearb": {
+   "v": 3,
+   "r": 0,
+   "f": 0,
+   "s": 1.749,
+   "x": -0.0135,
+   "y": -0.0135
+  }
+ },
+ {
+  "t": "h",
+  "k": "i1652325",
+  "art": "Amantis wuzhishana",
+  "ref": "https://www.inaturalist.org/observations/161391804",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/278952699/large.jpg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/278952699/large.jpg",
+  "zeit": "2026-12-01T17:07:42.000Z",
+  "manuell": true,
+  "bearb": {
+   "v": 3,
+   "r": 271,
+   "f": 0,
+   "s": 1.4871,
+   "x": -0.0081,
+   "y": -0.046
+  }
+ },
+ {
+  "t": "h",
+  "k": "cCQR2",
+  "art": "Ameles modesta",
+  "ref": "https://www.inaturalist.org/photos/129901358",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/129901358/medium.png",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/129901358/medium.png",
+  "zeit": "2026-12-01T17:07:42.000Z",
+  "manuell": true,
+  "bearb": {
+   "v": 3,
+   "r": 0,
+   "f": 0,
+   "s": 2.7875,
+   "x": 0.0244,
+   "y": -0.1759
+  }
+ },
+ {
+  "t": "h",
+  "k": "g10854994",
+  "art": "Ameles paradecolor",
+  "ref": "https://www.inaturalist.org/observations/63845827",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/102538321/large.jpg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/102538321/large.jpg",
+  "zeit": "2026-12-01T17:07:42.000Z",
+  "manuell": true,
+  "bearb": {
+   "v": 3,
+   "r": 339,
+   "f": 0,
+   "s": 1.4536,
+   "x": 0.0541,
+   "y": 0.0298
+  }
+ },
+ {
+  "t": "h",
+  "k": "cCXNH",
+  "art": "Amorphoscelis javana",
+  "ref": "https://www.inaturalist.org/photos/85759427",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/85759427/medium.jpg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/85759427/medium.jpg",
+  "zeit": "2026-12-01T17:07:42.000Z",
+  "manuell": true,
+  "bearb": {
+   "v": 3,
+   "r": 258,
+   "f": 0,
+   "s": 2.0114,
+   "x": 0.1732,
+   "y": -0.0758
+  }
+ },
+ {
+  "t": "h",
+  "k": "cCXP2",
+  "art": "Amorphoscelis parva",
+  "ref": "https://www.inaturalist.org/observations/362181428",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/661016676/large.jpg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/661016676/large.jpg",
+  "zeit": "2026-12-01T17:07:42.000Z",
+  "manuell": true,
+  "bearb": {
+   "v": 3,
+   "r": 54,
+   "f": 0,
+   "s": 2.0107,
+   "x": -0.0027,
+   "y": -0.0758
+  }
+ },
+ {
+  "t": "h",
+  "k": "i1661859",
+  "art": "Amorphoscelis pathomwattananuraki",
+  "ref": "https://www.inaturalist.org/observations/278784609",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/500589446/medium.jpg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/500589446/medium.jpg",
+  "zeit": "2026-12-01T17:07:42.000Z",
+  "manuell": true,
+  "bearb": {
+   "v": 3,
+   "r": 26,
+   "f": 0,
+   "s": 2.2141,
+   "x": -0.1136,
+   "y": -0.0866
+  }
+ },
+ {
+  "t": "h",
+  "k": "cCXP8",
+  "art": "Amorphoscelis pulchra",
+  "ref": "https://commons.wikimedia.org/w/index.php?curid=107787202",
+  "u": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Amorphoscelis_pulchra_from_Central_African_Republic_2_%28cropped%29.jpg",
+  "typ": "hauptbild",
+  "foto": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Amorphoscelis_pulchra_from_Central_African_Republic_2_%28cropped%29.jpg",
+  "zeit": "2026-12-01T17:07:42.000Z",
+  "manuell": true,
+  "bearb": {
+   "v": 3,
+   "r": 216,
+   "f": 0,
+   "s": 1.7639,
+   "x": -0.046,
+   "y": -0.0812
+  }
+ },
+ {
+  "t": "h",
+  "k": "cCXPD",
+  "art": "Amorphoscelis singaporana",
+  "ref": "https://www.inaturalist.org/observations/130462187",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/221874127/large.jpeg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/221874127/large.jpeg",
+  "zeit": "2026-12-01T17:07:42.000Z",
+  "manuell": true,
+  "bearb": {
+   "v": 3,
+   "r": 66,
+   "f": 0,
+   "s": 1.15,
+   "x": 0.0514,
+   "y": -0.0514
+  }
+ },
+ {
+  "t": "h",
+  "k": "cCYRR",
+  "art": "Amphecostephanus rex",
+  "ref": "https://www.inaturalist.org/photos/279945719",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/279945719/medium.jpeg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/279945719/medium.jpeg",
+  "zeit": "2026-12-01T17:07:42.000Z",
+  "manuell": true,
+  "bearb": {
+   "v": 3,
+   "r": 0,
+   "f": 0,
+   "s": 1.4867,
+   "x": -0.257,
+   "y": -0.1813
+  }
+ },
+ {
+  "t": "h",
+  "k": "c66KPP",
+  "art": "Anasigerpes amieti",
+  "ref": "https://www.inaturalist.org/observations/3435206",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/3980190/large.JPG",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/3980190/large.JPG",
+  "zeit": "2026-12-01T17:07:42.000Z",
+  "manuell": true,
+  "bearb": {
+   "v": 3,
+   "r": 270,
+   "f": 0,
+   "s": 0.83,
+   "x": -0.0568,
+   "y": -0.0298
+  }
+ },
+ {
+  "t": "h",
+  "k": "c66KPN",
+  "art": "Anasigerpes centralis",
+  "ref": "https://www.gbif.org/occurrence/4912992873",
+  "u": "https://caos.boldsystems.org/api/objects/caos-cloud.linode-us-east.16_221.46fd07de-da0f-4920-8495-dda801dda327.jpg?subunit=1024.jpg",
+  "typ": "hauptbild",
+  "foto": "https://caos.boldsystems.org/api/objects/caos-cloud.linode-us-east.16_221.46fd07de-da0f-4920-8495-dda801dda327.jpg?subunit=1024.jpg",
+  "zeit": "2026-12-01T17:07:42.000Z",
+  "manuell": true,
+  "bearb": {
+   "v": 3,
+   "r": 180,
+   "f": 0,
+   "s": 1.6766,
+   "x": -0.0703,
+   "y": -0.0649
+  }
+ },
+ {
+  "t": "h",
+  "k": "c66KQ4",
+  "art": "Anasigerpes heydeni",
+  "ref": "https://www.inaturalist.org/photos/165532282",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/165532282/medium.jpeg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/165532282/medium.jpeg",
+  "zeit": "2026-12-01T17:07:42.000Z",
+  "manuell": true,
+  "bearb": {
+   "v": 3,
+   "r": 0,
+   "f": 0,
+   "s": 1.749,
+   "x": -0.1542,
+   "y": -0.0216
+  }
+ },
+ {
+  "t": "h",
+  "k": "c66LTH",
+  "art": "Anaxarcha acuta",
+  "ref": "https://www.inaturalist.org/observations/308942921",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/557434420/large.jpg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/557434420/large.jpg",
+  "zeit": "2026-12-01T17:07:42.000Z",
+  "manuell": true,
+  "bearb": {
+   "v": 3,
+   "r": 0,
+   "f": 0,
+   "s": 1.2931,
+   "x": -0.0812,
+   "y": -0.0054
+  }
+ },
+ {
+  "t": "h",
+  "k": "cDJZK",
+  "art": "Anaxarcha limbata",
+  "ref": "https://www.inaturalist.org/observations/155721438",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/269211179/large.jpeg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/269211179/large.jpeg",
+  "zeit": "2026-12-01T17:07:42.000Z",
+  "manuell": true,
+  "bearb": {
+   "v": 3,
+   "r": 0,
+   "f": 0,
+   "s": 1.3225,
+   "x": 0.046,
+   "y": -0.0352
+  }
+ },
+ {
+  "t": "h",
+  "k": "i1610573",
+  "art": "Anaxarcha multipunctata",
+  "ref": "https://www.inaturalist.org/photos/695955167",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/695955167/medium.jpg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/695955167/medium.jpg",
+  "zeit": "2026-12-01T17:07:42.000Z",
+  "manuell": true,
+  "bearb": {
+   "v": 3,
+   "r": 334,
+   "f": 0,
+   "s": 2.2141,
+   "x": 0.1163,
+   "y": 0
+  }
+ },
+ {
+  "t": "h",
+  "k": "cDJZR",
+  "art": "Anaxarcha zhengi",
+  "ref": "https://www.gbif.org/occurrence/4918930434",
+  "u": "https://caos.boldsystems.org/api/objects/caos-cloud.linode-us-east.15_150.08b08a0d-9842-46eb-b968-0d876e36b167.jpg?subunit=1024.jpg",
+  "typ": "hauptbild",
+  "foto": "https://caos.boldsystems.org/api/objects/caos-cloud.linode-us-east.15_150.08b08a0d-9842-46eb-b968-0d876e36b167.jpg?subunit=1024.jpg",
+  "zeit": "2026-12-01T17:07:42.000Z",
+  "manuell": true,
+  "bearb": {
+   "v": 3,
+   "r": 93,
+   "f": 0,
+   "s": 1.15,
+   "x": -0.0216,
+   "y": 0.0298
+  }
+ },
+ {
+  "t": "h",
+  "k": "i1610575",
+  "art": "Anaxarcha zhuyuae",
+  "ref": "https://www.inaturalist.org/photos/712503266",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/712503266/medium.jpg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/712503266/medium.jpg",
+  "zeit": "2026-12-01T17:07:42.000Z",
+  "manuell": true,
+  "bearb": {
+   "v": 3,
+   "r": 20,
+   "f": 0,
+   "s": 1.4867,
+   "x": -0.0379,
+   "y": -0.0758
+  }
+ },
+ {
+  "t": "h",
+  "k": "i1631234",
+  "art": "Anaxarcha punctillata",
+  "ref": "https://www.inaturalist.org/observations/18431178",
+  "u": "https://inaturalist-open-data.s3.amazonaws.com/photos/28175300/large.jpeg",
+  "typ": "hauptbild",
+  "foto": "https://inaturalist-open-data.s3.amazonaws.com/photos/28175300/large.jpeg",
+  "zeit": "2026-12-01T17:07:42.000Z",
+  "manuell": true,
+  "bearb": {
+   "v": 3,
+   "r": 334,
+   "f": 0,
+   "s": 1.4871,
+   "x": 0.138,
+   "y": -0.0352
+  }
  }
 ]
