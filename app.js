@@ -1017,7 +1017,7 @@
     const ufHtml = () => {
       const all = ufOf(s) || [], fr = all.filter((x) => x.frei), u = all.filter((x) => !x.frei);
       ufCur = all;
-      const th = (x) => x.frei ? `<button type="button" class="ufthumb" data-ufi="${all.indexOf(x)}" title="${esc((x.art ? x.art + " – " : "") + x.by + " · " + x.l + " – antippen: als Hauptbild wählen")}">${ufImg(x, s.n)}${licChip(x.l, "Lizenz: " + (x.l || "unbekannt"))}</button>` : `<a class="gthumb uf" href="${esc(x.ref)}" target="_blank" rel="noopener" title="${esc((x.art ? x.art + " – " : "") + (x.frei ? x.by + " · " + x.l : "© " + x.by + " – " + (x.l && x.l !== "©" ? x.l : "alle Rechte vorbehalten")))}">${ufImg(x, s.n)}${ufBadge(x)}${licChip(x.l, "Lizenz: " + (x.l || "unbekannt"))}</a>`;
+      const th = (x) => `<button type="button" class="ufthumb" data-ufi="${all.indexOf(x)}" title="${esc((x.art ? x.art + " – " : "") + (x.frei ? x.by + " · " + x.l : "© " + x.by + " – " + (x.l && x.l !== "©" ? x.l : "alle Rechte vorbehalten")) + " – antippen: als Hauptbild wählen")}">${ufImg(x, s.n)}${ufBadge(x)}${licChip(x.l, "Lizenz: " + (x.l || "unbekannt"))}</button>`;
       return (fr.length ? `<h4 class="g-group">Fotos aus dem Netz – frei lizenziert <small>${fr.length}</small></h4>
       <p class="muted small">Museumsbelege (NHM London, Tervuren, Lund, US-Sammlungen u. a.) und Abbildungen aus Fachartikeln und Büchern mit freier Lizenz oder gemeinfrei. Antippen öffnet die Quelle mit Lizenz und Urheber.</p>
       <div class="gallery ufgal">${fr.map(th).join("")}</div>` : "") +
@@ -1327,6 +1327,7 @@
     dlg.innerHTML = `<div class="bearb" style="margin:0">
       <img src="${esc(x.big || x.u)}" alt="${esc(s.n)}" style="width:100%;max-height:50vh;object-fit:contain;background:#111;border-radius:10px">
       <p class="bearb-hint">${esc(x.art || s.n)} · Foto: ${esc(x.by || "unbekannt")} · Lizenz: ${esc(x.l || "unbekannt")}</p>
+      ${x.frei ? "" : `<p class="bearb-hint"><b>Nicht frei lizenziert (©).</b> Das Foto wird nur von der Quelle eingebunden, nicht kopiert. Die Rechte liegen beim Urheber.</p>`}
       <div class="bearb-row">
         <button type="button" class="bearb-ok" data-c="take">Als Hauptbild übernehmen</button>
         <a href="${esc(x.ref)}" target="_blank" rel="noopener" class="bearb-link">Quelle öffnen ↗</a>
