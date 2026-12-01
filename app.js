@@ -178,6 +178,7 @@
   if (SA && window.MANTODEA_NETZ) for (const [k, arr] of Object.entries(window.MANTODEA_NETZ.fotos || {})) for (const x of arr) {
     if (x.frei) (NF[k] = NF[k] || []).push(x); else (UF[k] = UF[k] || []).push(x);
   }
+  let ufCur = [];                                    // Netzfotos der zuletzt geöffneten Art (für die Auswahl als Hauptbild)
   const ufOf = (s) => { if (!SA) return null; const a = [...(NF[s.k] || []), ...(!state.license && UF[s.k] ? UF[s.k] : [])]; return a.length ? a : null; };
   // Literatur mit Abbildungen je Art (Zeitschriften, Bücher) aus data/netzfotos.js
   const netzLit = (s) => { const L = SA && window.MANTODEA_NETZ && (window.MANTODEA_NETZ.lit || {})[s.k]; return L && L.length ? L : null; };
@@ -1015,7 +1016,8 @@
     if (!box) return;
     const ufHtml = () => {
       const all = ufOf(s) || [], fr = all.filter((x) => x.frei), u = all.filter((x) => !x.frei);
-      const th = (x) => `<a class="gthumb uf" href="${esc(x.ref)}" target="_blank" rel="noopener" title="${esc((x.art ? x.art + " – " : "") + (x.frei ? x.by + " · " + x.l : "© " + x.by + " – " + (x.l && x.l !== "©" ? x.l : "alle Rechte vorbehalten")))}">${ufImg(x, s.n)}${ufBadge(x)}${licChip(x.l, "Lizenz: " + (x.l || "unbekannt"))}</a>`;
+      ufCur = all;
+      const th = (x) => x.frei ? `<button type="button" class="ufthumb" data-ufi="${all.indexOf(x)}" title="${esc((x.art ? x.art + " – " : "") + x.by + " · " + x.l + " – antippen: als Hauptbild wählen")}">${ufImg(x, s.n)}${licChip(x.l, "Lizenz: " + (x.l || "unbekannt"))}</button>` : `<a class="gthumb uf" href="${esc(x.ref)}" target="_blank" rel="noopener" title="${esc((x.art ? x.art + " – " : "") + (x.frei ? x.by + " · " + x.l : "© " + x.by + " – " + (x.l && x.l !== "©" ? x.l : "alle Rechte vorbehalten")))}">${ufImg(x, s.n)}${ufBadge(x)}${licChip(x.l, "Lizenz: " + (x.l || "unbekannt"))}</a>`;
       return (fr.length ? `<h4 class="g-group">Fotos aus dem Netz – frei lizenziert <small>${fr.length}</small></h4>
       <p class="muted small">Museumsbelege (NHM London, Tervuren, Lund, US-Sammlungen u. a.) und Abbildungen aus Fachartikeln und Büchern mit freier Lizenz oder gemeinfrei. Antippen öffnet die Quelle mit Lizenz und Urheber.</p>
       <div class="gallery ufgal">${fr.map(th).join("")}</div>` : "") +
@@ -1312,6 +1314,37 @@
     return g ? "data:image/jpeg;base64," + g.d : null;
   }
   // Bearbeitung des Hauptbilds: drehen, spiegeln, zoomen, Ausschnitt wählen (lokal, geht mit der E-Mail an Sören)
+  // Freies Netzfoto als Hauptbild wählen: Vorschau mit Lizenz und Quelle, dann übernehmen (lokal, geht mit der E-Mail)
+  function ufTitle(s, x) {
+    lokal = lokal.filter((m) => !(m.typ === "hauptbild" && String(m.k) === String(s.k)));
+    lokal.push({ id: "lokal-" + Date.now(), typ: "hauptbild", k: String(s.k), art: s.n, ref: x.ref, u: x.big || x.u, zeit: new Date().toISOString() });
+    lokalSave(); rebuildMoves();
+  }
+  function openUfChoice(s, x) {
+    if (!s || !x || document.querySelector("dialog.bearb-dialog[open]")) return;
+    const dlg = document.createElement("dialog");
+    dlg.className = "bearb-dialog";
+    dlg.innerHTML = `<div class="bearb" style="margin:0">
+      <img src="${esc(x.big || x.u)}" alt="${esc(s.n)}" style="width:100%;max-height:50vh;object-fit:contain;background:#111;border-radius:10px">
+      <p class="bearb-hint">${esc(x.art || s.n)} · Foto: ${esc(x.by || "unbekannt")} · Lizenz: ${esc(x.l || "unbekannt")}</p>
+      <div class="bearb-row">
+        <button type="button" class="bearb-ok" data-c="take">Als Hauptbild übernehmen</button>
+        <a href="${esc(x.ref)}" target="_blank" rel="noopener" class="bearb-link">Quelle öffnen ↗</a>
+        <button type="button" data-c="cancel">Abbrechen</button>
+      </div></div>`;
+    document.body.appendChild(dlg);
+    dlg.addEventListener("close", () => dlg.remove());
+    dlg.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-c]"); if (!b) return;
+      if (b.dataset.c === "take") { ufTitle(s, x); dlg.close(); detail(s.k); return; }
+      dlg.close();
+    });
+    dlg.showModal();
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".ufthumb"); if (!b) return;
+    const k = $("d-body").dataset.k; openUfChoice(BYKEY.get(String(k)), ufCur[+b.dataset.ufi]);
+  });
   function saveBearb(s, ref, b, usedUrl) {
     const u = usedUrl || liveTitleU[String(s.k)] || "";   // das angezeigte Foto ist maßgeblich
     lokal = lokal.filter((m) => !(m.typ === "hauptbild" && String(m.k) === String(s.k)));
